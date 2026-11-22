@@ -100,7 +100,7 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
         </Typography>
         <ArrowForward fontSize={10} color={theme.palette.text.disabled} />
         <Typography variant="body2" color="text.secondary">
-          {location === "All"
+          {location === "all"
             ? "All Properties"
             : `Properties in ${toPascalCase(location)}`}
         </Typography>
@@ -109,7 +109,7 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
       {/* Heading */}
       <Box sx={{ mb: 1 }}>
         <Typography variant="h4" fontWeight={800}>
-          {location === "All"
+          {location === "all"
             ? "All Properties"
             : `Properties in ${toPascalCase(location)}`}
         </Typography>
