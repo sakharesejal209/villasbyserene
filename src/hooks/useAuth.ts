@@ -20,13 +20,6 @@ interface UseAuthReturn {
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:4000";
 
-// anywhere global, or in a .d.ts file
-declare global {
-  interface Window {
-    fbq: (...args: unknown[]) => void;
-  }
-}
-
 export function useAuth(): UseAuthReturn {
   const [user, setUser] = useState<AuthUser | null>(null);
   const [loading, setLoading] = useState(true);
@@ -34,17 +27,7 @@ export function useAuth(): UseAuthReturn {
   useEffect(() => {
     userService
       .getCurrentUser()
-      .then((data: AuthUser) => {
-        setUser(data ?? null);
-        if (data && typeof window !== "undefined" && window.fbq) {
-          window.fbq("init", "1737587664198741", {
-            em: data.email ?? "",
-            ph: data.phone ?? "",
-            fn: data.full_name?.split(" ")[0] ?? "",
-            ln: data.full_name?.split(" ").slice(1).join(" ") ?? "",
-          });
-        }
-      })
+      .then((data: AuthUser) => setUser(data ?? null))
       .catch(() => setUser(null))
       .finally(() => setLoading(false));
   }, []);
