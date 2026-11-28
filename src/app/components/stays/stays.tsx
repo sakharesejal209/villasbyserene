@@ -92,7 +92,7 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
           alignItems: "center",
           gap: 0.5,
           mb: 2,
-          mt: { xs: 2, md: 0 },
+          mt: { xs: 2, md: 2 },
         }}
       >
         <Typography variant="body2" color="text.secondary">
@@ -107,7 +107,7 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
       </Box>
 
       {/* Heading */}
-      <Box sx={{ mb: 1 }}>
+      <Box>
         <Typography variant="h4" fontWeight={800}>
           {location === "all"
             ? "All Properties"

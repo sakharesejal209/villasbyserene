@@ -20,6 +20,7 @@ import { usePropertyStore } from "@/context/PropertyContext";
 import { formatINR } from "@/app/components/property/BookingWidget";
 import Carousel from "@/application/carousel";
 import { SwiperSlide } from "swiper/react";
+import Link from "next/link";
 
 export const FeaturedVillas = () => {
   const router = useRouter();
@@ -105,7 +106,7 @@ export const FeaturedVillas = () => {
               null;
             const weekdayPrice = Math.round(
               (property.starting_price || 0) *
-                (1 + (property.vbs_commission ?? 13) / 100),
+              (1 + (property.vbs_commission ?? 13) / 100),
             );
 
             return (
@@ -288,22 +289,24 @@ export const FeaturedVillas = () => {
                               </div>
                             )}
                           </Box>
-                          <Button
-                            variant="contained"
-                            size="small"
-                            onClick={(e) => {
-                              e.stopPropagation();
-                              handleNavigate(
-                                property.name,
-                                property.property_id,
-                              );
-                            }}
-                            sx={{ width: "100%", mt: "4px" }}
-                          >
-                            {property.booking_type === "DIRECT"
-                              ? "Book Now"
-                              : "Enquire"}
-                          </Button>
+                          <Link href={`/property/${toPropertySlug(property.name, property.property_id)}`} prefetch={false}>{/* existing card */}
+                            <Button
+                              variant="contained"
+                              size="small"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                handleNavigate(
+                                  property.name,
+                                  property.property_id,
+                                );
+                              }}
+                              sx={{ width: "100%", mt: "4px" }}
+                            >
+                              {property.booking_type === "DIRECT"
+                                ? "Book Now"
+                                : "Enquire"}
+                            </Button>
+                          </Link>
                         </Box>
                       </Box>
                     </Box>
