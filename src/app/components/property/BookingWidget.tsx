@@ -964,7 +964,7 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                       sx={{ display: "flex", justifyContent: "space-between" }}
                     >
                       <Typography variant="body2" color="success.main">
-                        Coupon discount (SERENEDIWALI20)
+                        Coupon discount (SERENENEW15)
                       </Typography>
                       <Typography
                         variant="body2"
