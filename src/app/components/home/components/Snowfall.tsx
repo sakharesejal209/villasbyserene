@@ -22,7 +22,7 @@ export default function Snowfall() {
 
     // Fewer particles on mobile for better performance
     const isMobile = window.innerWidth < 768;
-    const count = isMobile ? 35 : 70;
+    const count = isMobile ? 35 : 50;
 
     // Create snow particles
     const flakes = Array.from({ length: count }, () => ({
