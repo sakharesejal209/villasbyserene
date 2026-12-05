@@ -136,6 +136,7 @@ export const FeaturedVillas = () => {
                         overflow: "hidden",
                         bgcolor: "background.paper",
                         transition: "box-shadow 0.25s",
+                        background: '#fff',
                         "&:hover": {
                           boxShadow: isDark
                             ? "0 12px 40px rgba(0,0,0,0.5)"

@@ -199,6 +199,7 @@ let darkTheme: Theme = createTheme({
           borderRadius: 15,
           border: `1px solid ${commonColors.border}`,
           boxShadow: "none",
+          // background: '#FFF8E7'
         },
       },
     },

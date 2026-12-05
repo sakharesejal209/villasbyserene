@@ -1,6 +1,7 @@
 "use client";
-import { Box, Typography, useTheme } from "@mui/material";
+import { Box, useTheme } from "@mui/material";
 import Image from "next/image";
+import candyCane from "../../../../../public/assets/candy-cane-strip.png";
 
 const PARTNERS = [
   {
@@ -43,6 +44,11 @@ export function PartnerBand() {
 
   return (
     <section>
+      {/* <Image
+        className="w-full"
+        alt="VillasBySerene: candy cane stripe"
+        src={candyCane}
+      /> */}
       <Box
         sx={{
           py: 2,
@@ -104,6 +110,11 @@ export function PartnerBand() {
           </Box>
         </Box>
       </Box>
+      {/* <Image
+        className="w-full"
+        alt="VillasBySerene: candy cane stripe"
+        src={candyCane}
+      /> */}
     </section>
   );
 }

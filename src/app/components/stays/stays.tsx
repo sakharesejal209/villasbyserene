@@ -86,7 +86,7 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
   return (
     <div className="col-span-12 md:col-span-9 w-full px-4 min-h-screen">
       {/* Breadcrumb */}
-      <Box
+      {/* <Box
         sx={{
           display: "flex",
           alignItems: "center",
@@ -104,10 +104,10 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
             ? "All Properties"
             : `Properties in ${toPascalCase(location)}`}
         </Typography>
-      </Box>
+      </Box> */}
 
       {/* Heading */}
-      <Box>
+      {/* <Box>
         <Typography variant="h4" fontWeight={800}>
           {location === "all"
             ? "All Properties"
@@ -117,21 +117,21 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
           {propertiesData.length} propert
           {propertiesData.length === 1 ? "y" : "ies"} found
         </Typography>
-      </Box>
+      </Box> */}
 
       {/* Primary search bar — location, dates, guests */}
-      <StaysTopBar
+      {/* <StaysTopBar
         initialCheckIn={checkIn}
         initialCheckOut={checkOut}
         loading={loading}
-      />
+      /> */}
 
       {propertiesData.length ? (
         <Box
           sx={{
             display: "grid",
             gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr 1fr" },
-            gap: 3,
+            gap: 2,
           }}
         >
           {propertiesData.map((item) => {

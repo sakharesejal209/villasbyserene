@@ -10,6 +10,7 @@ import pool from "../../../../../public/assets/poonam-villa2Fpoonam-villa-swimmi
 import elara from "../../../../../public/assets/elara.webp";
 import poonam from "../../../../../public/assets/poonam-villa_poonam-villa-exterior.webp";
 import poonamGarden from "../../../../../public/assets/poonam-garden.webp";
+import Santa from "../../../../../public/assets/santa.webp";
 import Snowfall from "./Snowfall";
 
 const CITIES = [
@@ -168,7 +169,7 @@ export default function HeroSection({
         >
           {/* Hero content */}
           <motion.div
-            className={`relative px-4 flex-col w-full h-full flex justify-center ${isMobile ? "items-center" : "items-start"}`}
+            className={`relative px-4 flex-col w-full h-full flex justify-center items-center`}
             style={{ zIndex: 3 }}
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
@@ -219,6 +220,7 @@ export default function HeroSection({
                   color: "#FFFDF7",
                   maxWidth: "18ch",
                   textWrap: "balance",
+                  textAlign: "center",
                   mb: 0,
                 }}
               >
@@ -239,6 +241,7 @@ export default function HeroSection({
                   lineHeight: 1.62,
                   color: "white",
                   maxWidth: "46ch",
+                  textAlign: "center",
                   mt: 2.5,
                 }}
               >
@@ -386,6 +389,11 @@ export default function HeroSection({
           <SearchBox isMobile={isMobile} />
         )}
       </div>
+      <Image
+        className="w-12 md:w-24 absolute right-0 bottom-10 z-50"
+        alt="VillasBySerene: Santa"
+        src={Santa}
+      />
     </section>
   );
 }

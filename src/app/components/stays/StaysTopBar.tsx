@@ -49,7 +49,7 @@ const StaysTopBar: FC<StaysTopBarProps> = ({
 
   const dateLabel =
     checkIn && checkOut
-      ? `${checkIn.format("DD MMM")} – ${checkOut.format("DD MMM")}${nights ? ` · ${nights} night${nights === 1 ? "" : "s"}` : ""}`
+      ? `${checkIn.format("DD MMM")} – ${checkOut.format("DD MMM")}${nights ? `  | ${nights} night${nights === 1 ? "" : "s"}` : ""}`
       : "Select dates";
 
   const hasDate = !!(checkIn && checkOut);
@@ -59,18 +59,24 @@ const StaysTopBar: FC<StaysTopBarProps> = ({
   }, [loading]);
 
   return (
-    <Box sx={{ mb: 3, display: "flex", justifyContent: "flex-end" }}>
+    <Box
+      sx={{
+        display: "flex",
+        justifyContent: { xs: "flex-start", md: "flex-end" },
+        width: "100%",
+      }}
+    >
       <Box
         sx={{
           display: "flex",
           alignItems: "center",
-          justifyContent: "flex-end",
+          justifyContent: { xs: "flex-start", md: "flex-end" },
           overflow: "hidden",
           borderRadius: open ? 0.5 : 6,
           border: "1px solid",
           borderColor: "divider",
           bgcolor: "background.paper",
-          width: open ? { xs: "100%", sm: "auto" } : "auto",
+          width: open ? { xs: "100%", sm: "auto" } : { xs: "100%", md: "auto" },
           transition: "border-color 0.25s ease, border-radius 0.25s ease",
         }}
       >

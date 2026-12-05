@@ -455,7 +455,7 @@ const BookingPage: FC = () => {
 
   return (
     <section>
-      <div className="container mt-4">
+      <div className="container mt-8">
         {/* Back */}
         <Button
           startIcon={<ArrowBack />}

@@ -10,7 +10,7 @@ import { Carousel } from "@/application/default";
 import { FadeInSection } from "../home";
 import propertyThemeMap from "@/lib/property-theme-config/propertyThemeConfig";
 
-import Santa from "../../../../../public/assets/santa.webp";
+import RedHome from "../../../../../public/assets/red-home.webp";
 
 interface Props {
   onThemeSelect: (proptheme: string) => void;
@@ -23,21 +23,42 @@ export const ThemeSection = ({ onThemeSelect }: Props) => {
 
   return (
     <section className="relative">
-      <Image
-        className="w-12 md:w-24 absolute right-0 top-[-30px] md:top-[-50px]"
-        alt="VillasBySerene: Santa"
-        src={Santa}
-      />
       <div className="container">
         <FadeInSection>
-          <div className="text-center mb-10 md:mb-12">
-            <Typography variant="h4" sx={{ mb: 1 }}>
-              Select your sanctuary of comfort and calm
-            </Typography>
-            <Typography color="text.secondary">
-              Explore handpicked homes for every kind of getaway.
-            </Typography>
+          <div className="flex items-center justify-center mb-10 md:mb-12">
+            <div className="text-center">
+              <Typography variant="h4" sx={{ mb: 1 }}>
+                Select your sanctuary of comfort and calm
+              </Typography>
+              <Typography color="text.secondary">
+                Explore handpicked homes for every kind of getaway.
+              </Typography>
+            </div>
+            <div>
+              <style jsx>{`
+                @keyframes gentleRock {
+                  0%,
+                  100% {
+                    transform: rotate(-3deg);
+                  }
+                  50% {
+                    transform: rotate(3deg);
+                  }
+                }
+              `}</style>
+
+              <Image
+                className="w-12 md:w-30 rotate-4"
+                style={{
+                  animation: "gentleRock 3s ease-in-out infinite",
+                  transformOrigin: "bottom center",
+                }}
+                alt="VillasBySerene: Santa"
+                src={RedHome}
+              />
+            </div>
           </div>
+
           <Carousel
             autoplay={{ delay: 2200, disableOnInteraction: false }}
             breakpoints={{

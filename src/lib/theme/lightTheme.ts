@@ -117,7 +117,7 @@ let lightTheme: Theme = createTheme({
           "& label.Mui-focused": {
             color: commonColors.borderFocused,
           },
-          borderRadius: '4px'
+          borderRadius: "4px",
         },
       },
     },
@@ -129,7 +129,7 @@ let lightTheme: Theme = createTheme({
         root: {
           [`& .${outlinedInputClasses.notchedOutline}`]: {
             borderColor: commonColors.border,
-            borderRadius: '4px'
+            borderRadius: "4px",
           },
           [`&:hover .${outlinedInputClasses.notchedOutline}`]: {
             borderColor: commonColors.borderHover,
@@ -183,6 +183,7 @@ let lightTheme: Theme = createTheme({
           borderRadius: 15,
           border: `1px solid ${commonColors.border}`,
           boxShadow: "none",
+          background: '#fff'
         },
       },
     },

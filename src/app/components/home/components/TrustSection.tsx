@@ -12,6 +12,8 @@ import { AiOutlineClockCircle as Clock } from "react-icons/ai";
 
 import { motion, useInView } from "motion/react";
 import { FadeInSection } from "../home";
+import candyCane from "../../../../../public/assets/candy-cane-strip.png";
+import Image from "next/image";
 
 const cards = [
   {
@@ -109,6 +111,30 @@ export const TrustSection = () => {
 
   return (
     <section style={{ paddingBottom: 0 }}>
+      <Box
+        sx={{
+          display: 'flex',
+          alignItems: 'center',
+          animation: "vbs-marquee 28s linear infinite",
+          "&:hover": { animationPlayState: "paused" },
+          "@keyframes vbs-marquee": {
+            "0%": { transform: "translateX(0)" },
+            "100%": { transform: "translateX(-50%)" },
+          },
+        }}
+      >
+        <Image
+          className="w-full"
+          alt="VillasBySerene: candy cane stripe"
+          src={candyCane}
+        />
+        <Image
+          className="w-full"
+          alt="VillasBySerene: candy cane stripe"
+          src={candyCane}
+        />
+      </Box>
+
       <Paper
         elevation={0}
         sx={{

@@ -19,6 +19,7 @@ import {
   ToggleButtonGroup,
   Typography,
   useMediaQuery,
+  useTheme,
 } from "@mui/material";
 
 import { IoClose as CloseOutlined } from "react-icons/io5";
@@ -51,9 +52,7 @@ const StaysSearchBox: FC<StaysSearchBoxProps> = ({
   setopenFilters,
 }) => {
   const router = useRouter();
-  const urlParams = useParams<{ slug: string }>();
   const isDesktop = useMediaQuery("(min-width:768px)");
-  const slug = decodeURIComponent(urlParams.slug || "all");
 
   const [priceRange, setPriceRange] = useState<[number, number]>([
     filters.priceMin,
@@ -133,12 +132,8 @@ const StaysSearchBox: FC<StaysSearchBoxProps> = ({
     setopenFilters(false);
   };
 
-  const checkIn =
-    useWatch({ control, name: "checkIn" }) ??
-    (filters.checkIn ? dayjs(filters.checkIn) : dayjs());
-
   return (
-    <div className="block md:col-span-3 sticky top-0 md:h-fit p-2">
+    <div className="block md:col-span-3 sticky top-0 md:h-fit px-2">
       <Card className="p-2">
         {/* Header */}
         <div className="md:hidden flex justify-between items-center">
