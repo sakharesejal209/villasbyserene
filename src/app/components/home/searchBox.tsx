@@ -36,7 +36,7 @@ const CustomDatePicker = styled(DatePicker)({
 
 const SearchBox = ({ isMobile }: { isMobile: boolean }) => {
   const [location, setLocation] = useState<string>("All");
-  const [guests, setGuests] = useState<number>(6);
+  const [guests, setGuests] = useState<number>(10);
   const [checkIn, setCheckIn] = useState<PickerValue>(dayjs());
   const [checkOut, setCheckOut] = useState<PickerValue>(dayjs().add(1, "day"));
 
