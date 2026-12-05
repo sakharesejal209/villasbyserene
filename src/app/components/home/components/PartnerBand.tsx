@@ -63,7 +63,7 @@ export function PartnerBand() {
           <Box
             sx={{
               display: "flex",
-              gap: 6,
+              gap: { xs: 2, sm: 3, md: 6 },
               width: "max-content",
               animation: "vbs-marquee 28s linear infinite",
               "&:hover": { animationPlayState: "paused" },
@@ -81,9 +81,8 @@ export function PartnerBand() {
                   alignItems: "center",
                   justifyContent: "center",
                   flexShrink: 0,
-                  width: 180,
-                  height: 60,
-                  // opacity: 0.7,
+                  width: { xs: 110, sm: 140, md: 180 },
+                  height: { xs: 40, sm: 50, md: 60 },
                   transition: "opacity 0.2s",
                   "&:hover": { cursor: "pointer" },
                 }}
@@ -93,7 +92,12 @@ export function PartnerBand() {
                   alt={p.name}
                   width={180}
                   height={60}
-                  style={{ objectFit: "contain", maxHeight: 60 }}
+                  sizes="(max-width: 600px) 110px, (max-width: 900px) 140px, 180px"
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    objectFit: "contain",
+                  }}
                 />
               </Box>
             ))}

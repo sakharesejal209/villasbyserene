@@ -9,8 +9,8 @@ import { motion } from "motion/react";
 import { Carousel } from "@/application/default";
 import { FadeInSection } from "../home";
 import propertyThemeMap from "@/lib/property-theme-config/propertyThemeConfig";
-import { usePropertyStore } from "@/context/PropertyContext";
-import { ThemeDTO } from "@/app/@types";
+
+import Santa from "../../../../../public/assets/santa.webp";
 
 interface Props {
   onThemeSelect: (proptheme: string) => void;
@@ -22,7 +22,12 @@ export const ThemeSection = ({ onThemeSelect }: Props) => {
   const propertythemes = Object.keys(propertyThemeMap);
 
   return (
-    <section>
+    <section className="relative">
+      <Image
+        className="w-12 md:w-24 absolute right-0 top-[-30px] md:top-[-50px]"
+        alt="VillasBySerene: Santa"
+        src={Santa}
+      />
       <div className="container">
         <FadeInSection>
           <div className="text-center mb-10 md:mb-12">
@@ -81,7 +86,11 @@ export const ThemeSection = ({ onThemeSelect }: Props) => {
                         height={72}
                       />
                     </Box>
-                    <Typography variant="subtitle1" fontWeight={600} textAlign="center">
+                    <Typography
+                      variant="subtitle1"
+                      fontWeight={600}
+                      textAlign="center"
+                    >
                       {propertyThemeMap[proptheme].label}
                     </Typography>
                     <Typography variant="body2" textAlign="center">
