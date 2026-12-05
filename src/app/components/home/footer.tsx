@@ -15,7 +15,10 @@ import {
   IoLogoWhatsapp as WhatsApp,
 } from "react-icons/io5";
 
-import logoLight from "../../../../public/assets/villasbyserene-light.png";
+import logoLight from "../../../../public/assets/villasbyserene-light.webp";
+import candyCane from "../../../../public/assets/candy-cane-strip.png";
+import SantaCar from "../../../../public/assets/santa--car.webp";
+import Snow from "../../../../public/assets/snow.webp";
 
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -38,8 +41,14 @@ const Footer = () => {
       // className="bg-gradient-to-r from-[#0F1419] to-[#1A1F24] text-white border-t border-gray-800/50"
       className="bg-[#272628] text-white"
     >
+      <Image
+        className="w-full"
+        alt="VillasBySerene: candy cane stripe"
+        src={candyCane}
+      />
+
       {/* Main Footer Content */}
-      <div className="container py-8">
+      <div className="container pt-8 relative">
         <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
           {/* Company Info */}
           <div className="space-y-4">
@@ -149,12 +158,27 @@ const Footer = () => {
             </Button>
           </div>
         </div>
+        
+        
       </div>
 
-      <Divider className="bg-gray-600" />
+      <div className="flex items-end">
+          {/* <Image
+            className="w-full"
+            alt="VillasBySerene: candy cane stripe"
+            src={Snow}
+          /> */}
+          <Image
+            className="w-full"
+            alt="VillasBySerene: christams tree car"
+            src={SantaCar}
+          />
+        </div>
+
+      {/* <Divider className="bg-gray-600" /> */}
 
       {/* Bottom Footer */}
-      <div className="container mx-auto px-4 py-6">
+      <div className="container mx-auto px-4 pb-6">
         <div className="flex flex-col md:flex-row justify-between items-center space-y-4 md:space-y-0">
           <div className="text-gray-400 text-sm">
             © 2025 Villas By Serene. All rights reserved.

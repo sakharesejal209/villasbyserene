@@ -10,6 +10,7 @@ import pool from "../../../../../public/assets/poonam-villa2Fpoonam-villa-swimmi
 import elara from "../../../../../public/assets/elara.webp";
 import poonam from "../../../../../public/assets/poonam-villa_poonam-villa-exterior.webp";
 import poonamGarden from "../../../../../public/assets/poonam-garden.webp";
+import Snowfall from "./Snowfall";
 
 const CITIES = [
   "Karjat",
@@ -120,6 +121,7 @@ export default function HeroSection({
 
   return (
     <section ref={heroRef} className="p-0!">
+      <Snowfall />
       <div className={`relative h-[80vh] flex flex-col overflow-hidden`}>
         {/* Slide images */}
         <motion.div className="absolute inset-0 z-1" style={{ y: heroY }}>
