@@ -101,12 +101,12 @@ export const FeaturedVillas = () => {
         >
           {featured.map((property, idx) => {
             const bannerImg =
-              property.carousel_images?.[0]?.image_url ??
               property.banner_image?.image_url ??
+              property.carousel_images?.[0]?.image_url ??
               null;
             const weekdayPrice = Math.round(
               (property.starting_price || 0) *
-              (1 + (property.vbs_commission ?? 13) / 100),
+                (1 + (property.vbs_commission ?? 13) / 100),
             );
 
             return (
@@ -130,13 +130,13 @@ export const FeaturedVillas = () => {
                   >
                     <Box
                       sx={{
-                        borderRadius: '15px',
+                        borderRadius: "15px",
                         border: "1px solid",
                         borderColor: "divider",
                         overflow: "hidden",
                         bgcolor: "background.paper",
                         transition: "box-shadow 0.25s",
-                        background: '#fff',
+                        background: theme.palette.background.default,
                         "&:hover": {
                           boxShadow: isDark
                             ? "0 12px 40px rgba(0,0,0,0.5)"
@@ -232,7 +232,7 @@ export const FeaturedVillas = () => {
                         >
                           {!!property.max_capacity && (
                             <Chip
-                              icon={<PeopleIcon fontSize={10} />}
+                              icon={<PeopleIcon fontSize={10} color="text.primary" />}
                               label={`${property.max_capacity} guests`}
                               size="small"
                               sx={{ fontSize: 11, height: 22 }}
@@ -240,7 +240,7 @@ export const FeaturedVillas = () => {
                           )}
                           {!!property.bedroom_count && (
                             <Chip
-                              icon={<BedIcon fontSize={10} />}
+                              icon={<BedIcon fontSize={10} color="text.primary" />}
                               label={`${property.bedroom_count} BHK`}
                               size="small"
                               sx={{ fontSize: 11, height: 22 }}
@@ -277,20 +277,24 @@ export const FeaturedVillas = () => {
                                   color="primary"
                                   lineHeight={1.2}
                                 >
-                                  {formatINR(weekdayPrice)}
+                                  {formatINR(weekdayPrice)}{" "}
                                   <Typography
                                     component="span"
                                     variant="caption"
                                     color="text.secondary"
                                     fontWeight={400}
                                   >
-                                    /night
+                                    / night
                                   </Typography>
                                 </Typography>
                               </div>
                             )}
                           </Box>
-                          <Link href={`/property/${toPropertySlug(property.name, property.property_id)}`} prefetch={false}>{/* existing card */}
+                          <Link
+                            href={`/property/${toPropertySlug(property.name, property.property_id)}`}
+                            prefetch={false}
+                          >
+                            {/* existing card */}
                             <Button
                               variant="contained"
                               size="small"
