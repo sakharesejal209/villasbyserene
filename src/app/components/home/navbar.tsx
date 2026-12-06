@@ -572,7 +572,7 @@ const Navbar = () => {
             className="flex md:hidden! items-center justify-between"
             style={{
               ...pillStyle,
-              padding: '6px 24px',
+              padding: '10px 24px',
               pointerEvents: "auto",
               position: "relative",
             }}
