@@ -195,7 +195,7 @@ const StaysMainContainer: FC = () => {
 
   const locationTitle =
     slug === "all"
-      ? "Handpicked Stays in all locations"
+      ? "Handpicked villas at all locations"
       : `Villas In ${slug
           .split("-")
           .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
