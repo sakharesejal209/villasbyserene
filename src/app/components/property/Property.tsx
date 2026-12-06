@@ -2,8 +2,6 @@
 
 import { FC, useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { IoCloseOutline as CloseIcon } from "react-icons/io5";
-
 import {
   Box,
   Button,
@@ -28,6 +26,7 @@ import {
   IoArrowForwardOutline as ArrowRight,
   IoLocationOutline as PinIcon,
   IoArrowBackOutline,
+  IoCloseOutline as CloseIcon,
 } from "react-icons/io5";
 import {
   PiBathtub as ShowerIcon,
@@ -67,7 +66,7 @@ type UnitImagesMap = {
 // ── Constants ──────────────────────────────────────────────────────
 
 // Match your AppBar: py-2 + logo/text ≈ 56px mobile, 64px desktop
-const NAVBAR_H = { xs: 56, md: 64 };
+const NAVBAR_H = { xs: 56, md: 83 };
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -178,35 +177,36 @@ const Property: FC<PropertyPropType> = ({
     },
     ...(hasPool
       ? [
-        {
-          q: `Does ${propertyDetails.name} have a swimming pool?`,
-          a: `Yes, ${propertyDetails.name} has a swimming pool.`,
-        },
-      ]
+          {
+            q: `Does ${propertyDetails.name} have a swimming pool?`,
+            a: `Yes, ${propertyDetails.name} has a swimming pool.`,
+          },
+        ]
       : []),
     ...(propertyDetails.meals_available && foodMenu
       ? [
-        {
-          q: `Are meals available at ${propertyDetails.name}?`,
-          a: `Yes, meals are available${foodMenu.isVeg && foodMenu.isNonVeg
-              ? ", with veg and non-veg options"
-              : foodMenu.isVeg
-                ? ", veg only"
-                : ""
+          {
+            q: `Are meals available at ${propertyDetails.name}?`,
+            a: `Yes, meals are available${
+              foodMenu.isVeg && foodMenu.isNonVeg
+                ? ", with veg and non-veg options"
+                : foodMenu.isVeg
+                  ? ", veg only"
+                  : ""
             }.`,
-        },
-      ]
+          },
+        ]
       : []),
     ...(nearby.length > 0
       ? [
-        {
-          q: `What is near ${propertyDetails.name}?`,
-          a: `${nearby
-            .slice(0, 4)
-            .map((n) => `${n.title} (${n.distance})`)
-            .join(", ")}.`,
-        },
-      ]
+          {
+            q: `What is near ${propertyDetails.name}?`,
+            a: `${nearby
+              .slice(0, 4)
+              .map((n) => `${n.title} (${n.distance})`)
+              .join(", ")}.`,
+          },
+        ]
       : []),
   ];
 
@@ -443,50 +443,49 @@ const Property: FC<PropertyPropType> = ({
             </button>
           )}
         </div>
-      </div>
 
-      {/* ── Title + location ── */}
-      <div className="container mt-4 mb-1">
-        <Typography
-          variant="h5"
-          component="h1"
-          fontWeight={700}
-          sx={{ lineHeight: 1.2 }}
-        >
-          {propertyDetails.name}
-        </Typography>
-        <div className="flex items-center gap-1 mt-1">
-          <PinIcon size={14} />
-          <Typography>
-            {propertyDetails.area}, {propertyDetails.city},{" "}
-            {propertyDetails.state}
+        {/* ── Title + location ── */}
+        <div className=" mt-4 mb-1">
+          <Typography
+            variant="h5"
+            component="h1"
+            fontWeight={700}
+            sx={{ lineHeight: 1.2 }}
+          >
+            {propertyDetails.name}
+          </Typography>
+          <div className="flex items-center gap-1 mt-1">
+            <PinIcon size={14} />
+            <Typography>
+              {propertyDetails.area}, {propertyDetails.city},{" "}
+              {propertyDetails.state}
+            </Typography>
+          </div>
+          <Typography color="text.secondary" sx={{ mt: 1.5 }}>
+            {summary}
           </Typography>
         </div>
-        <Typography color="text.secondary" sx={{ mt: 1.5 }}>
-          {summary}
-        </Typography>
-      </div>
 
-      {/* ── Sticky tab bar ────────────────────────────────────────
+        {/* ── Sticky tab bar ────────────────────────────────────────
            top = navbar height so it stacks flush below the navbar.
            Navbar is sticky itself, so from the scroll engine's
            perspective the page starts below it — but getBoundingClientRect
            still measures from the visual top including the navbar,
            hence we keep the same NAVBAR_H offset in scrollToSection.
       ── */}
-      <Box
-        ref={tabBarRef}
-        sx={{
-          position: "sticky",
-          top: { xs: `${NAVBAR_H.xs}px`, md: `${NAVBAR_H.md}px` },
-          zIndex: 40,
-          bgcolor: "background.paper",
-          borderBottom: "1px solid",
-          borderColor: "divider",
-          marginTop: 3,
-        }}
-      >
-        <div className="container">
+        <Box
+          ref={tabBarRef}
+          sx={{
+            position: "sticky",
+            top: { xs: `${NAVBAR_H.xs}px`, md: `${NAVBAR_H.md}px` },
+            zIndex: 40,
+            bgcolor: "background.default",
+            borderBottom: "2px solid",
+            borderColor: "primary.main",
+            marginTop: 3,
+          }}
+        >
+          {/* <div className="container"> */}
           <Box
             ref={tabScrollRef}
             sx={{
@@ -504,16 +503,28 @@ const Property: FC<PropertyPropType> = ({
                   data-tab={tab.id}
                   onClick={() => scrollToSection(tab.id)}
                   style={{
-                    padding: "12px 16px",
-                    fontWeight: isActive ? 700 : 500,
+                    padding: "8px 16px",
+                    // fontWeight: isActive ? 700 : 500,
                     color: isActive
-                      ? theme.palette.primary.main
+                      ? theme.palette.background.default
                       : theme.palette.text.secondary,
-                    background: "none",
+                    background: isActive
+                      ? theme.palette.primary.main
+                      : theme.palette.background.default,
                     border: "none",
-                    borderBottom: `2px solid ${isActive ? theme.palette.primary.main : "transparent"}`,
+                    // borderBottom: `2px solid ${isActive ? theme.palette.primary.main : "transparent"}`,
                     cursor: "pointer",
                     transition: "color 0.15s, border-color 0.15s",
+                    borderRadius: "10px 10px 0px 0px",
+                  }}
+                  onMouseEnter={(e) => {
+                    if (!isActive)
+                      e.currentTarget.style.color = theme.palette.text.primary;
+                  }}
+                  onMouseLeave={(e) => {
+                    if (!isActive)
+                      e.currentTarget.style.color =
+                        theme.palette.text.secondary;
                   }}
                 >
                   {tab.label}
@@ -521,414 +532,425 @@ const Property: FC<PropertyPropType> = ({
               );
             })}
           </Box>
-        </div>
-      </Box>
+          {/* </div> */}
+        </Box>
 
-      {/* ── Main content + booking widget ── */}
-      <div className="container grid grid-cols-12 md:gap-10 mt-6 pb-24 md:pb-8">
-        <div className="col-span-12 md:col-span-8 flex flex-col gap-10">
-          {/* Overview */}
-          <div id="overview" ref={setRef("overview")}>
-            <ReadMore maxLength={280} text={propertyDetails.description} />
-            <div className="flex flex-wrap gap-2 mt-5">
-              {quickFacts.map((fact, i) => (
-                <Chip
-                  key={i}
-                  icon={fact.icon}
-                  label={fact.label}
-                  variant="outlined"
-                  size="small"
-                  sx={{
-                    borderRadius: 0.8,
-                    // fontSize: "0.8rem",
-                    py: 2,
-                    px: 0.5,
-                  }}
-                />
-              ))}
-            </div>
-          </div>
-
-          <Divider />
-
-          {/* Accommodation */}
-          <div id="accommodation" ref={setRef("accommodation")}>
-            <SectionHeading>Accommodation</SectionHeading>
-            <div className="flex flex-col gap-8">
-              {propertyDetails.unit_groups.map((group) => (
-                <div
-                  key={group.unit_type}
-                  className="grid grid-cols-12 gap-4 md:gap-6"
-                >
-                  <button
-                    onClick={() => {
-                      setSelectedUnit(group.unit_type);
-                      setOpenUnitGallery(true);
+        {/* ── Main content + booking widget ── */}
+        <div className=" grid grid-cols-12 md:gap-10 mt-6 pb-24 md:pb-8">
+          <div className="col-span-12 md:col-span-8 flex flex-col gap-10">
+            {/* Overview */}
+            <div id="overview" ref={setRef("overview")}>
+              <ReadMore maxLength={280} text={propertyDetails.description} />
+              <div className="flex flex-wrap gap-2 mt-5">
+                {quickFacts.map((fact, i) => (
+                  <Chip
+                    key={i}
+                    icon={fact.icon}
+                    label={fact.label}
+                    variant="outlined"
+                    size="small"
+                    sx={{
+                      borderRadius: 0.8,
+                      // fontSize: "0.8rem",
+                      py: 2,
+                      px: 0.5,
                     }}
-                    className="col-span-12 md:col-span-5 relative overflow-hidden rounded-lg group"
-                    style={{ aspectRatio: "4/3" }}
-                  >
-                    <Image
-                      src={
-                        group.display_unit.images.find((e) => e.is_banner_image)
-                          ?.image?.image_url ??
-                        group.display_unit.images[0]?.image?.image_url ??
-                        ""
-                      }
-                      alt={
-                        group.display_unit.images.find((e) => e.is_banner_image)
-                          ?.image?.image_alt ?? "unit image"
-                      }
-                      fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end p-3">
-                      <span className="text-white text-xs font-medium flex items-center gap-1">
-                        See all <ArrowRight size={12} />
-                      </span>
-                    </div>
-                  </button>
+                  />
+                ))}
+              </div>
+            </div>
 
-                  <div className="col-span-12 md:col-span-7 flex flex-col justify-center gap-2">
-                    <div className="flex items-baseline gap-2">
-                      <Typography
-                        variant="subtitle1"
-                        component="h3"
-                        fontWeight={600}
-                      >
-                        {group.display_unit.title ?? group.type_label}
-                      </Typography>
-                      {group.total_count > 1 && (
-                        <Typography variant="caption" color="text.secondary">
-                          {group.total_count} units
+            <Divider />
+
+            {/* Accommodation */}
+            <div id="accommodation" ref={setRef("accommodation")}>
+              <SectionHeading>Accommodation</SectionHeading>
+              <div className="flex flex-col gap-8">
+                {propertyDetails.unit_groups.map((group) => (
+                  <div
+                    key={group.unit_type}
+                    className="grid grid-cols-12 gap-4 md:gap-6"
+                  >
+                    <button
+                      onClick={() => {
+                        setSelectedUnit(group.unit_type);
+                        setOpenUnitGallery(true);
+                      }}
+                      className="col-span-12 md:col-span-5 relative overflow-hidden rounded-lg group"
+                      style={{ aspectRatio: "4/3" }}
+                    >
+                      <Image
+                        src={
+                          group.display_unit.images.find(
+                            (e) => e.is_banner_image,
+                          )?.image?.image_url ??
+                          group.display_unit.images[0]?.image?.image_url ??
+                          ""
+                        }
+                        alt={
+                          group.display_unit.images.find(
+                            (e) => e.is_banner_image,
+                          )?.image?.image_alt ?? "unit image"
+                        }
+                        fill
+                        className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end p-3">
+                        <span className="text-white text-xs font-medium flex items-center gap-1">
+                          See all <ArrowRight size={12} />
+                        </span>
+                      </div>
+                    </button>
+
+                    <div className="col-span-12 md:col-span-7 flex flex-col justify-center gap-2">
+                      <div className="flex items-baseline gap-2">
+                        <Typography
+                          variant="subtitle1"
+                          component="h3"
+                          fontWeight={600}
+                        >
+                          {group.display_unit.title ?? group.type_label}
                         </Typography>
-                      )}
-                    </div>
-                    <ReadMore
-                      text={group.display_unit.description ?? ""}
-                      maxLength={200}
-                    />
-                    <div className="flex flex-wrap gap-3 mt-1">
-                      {group.display_unit.no_of_bedrooms != null && (
-                        <Typography className="flex items-center gap-1">
-                          <BedIcon size={15} />
-                          {group.display_unit.no_of_bedrooms} bed
-                          {group.display_unit.no_of_bedrooms === 1 ? "" : "s"}
-                        </Typography>
-                      )}
-                      {group.display_unit.no_of_restrooms != null && (
-                        <Typography className="flex items-center gap-1">
-                          <ShowerIcon size={15} />
-                          {group.display_unit.no_of_restrooms} bath
-                          {group.display_unit.no_of_restrooms === 1 ? "" : "s"}
-                        </Typography>
-                      )}
-                      {group.display_unit.is_pool_available && (
-                        <Typography className="flex items-center gap-1">
-                          <PoolIcon size={20} /> Pool
-                        </Typography>
-                      )}
+                        {group.total_count > 1 && (
+                          <Typography variant="caption" color="text.secondary">
+                            {group.total_count} units
+                          </Typography>
+                        )}
+                      </div>
+                      <ReadMore
+                        text={group.display_unit.description ?? ""}
+                        maxLength={200}
+                      />
+                      <div className="flex flex-wrap gap-3 mt-1">
+                        {group.display_unit.no_of_bedrooms != null && (
+                          <Typography className="flex items-center gap-1">
+                            <BedIcon size={15} />
+                            {group.display_unit.no_of_bedrooms} bed
+                            {group.display_unit.no_of_bedrooms === 1 ? "" : "s"}
+                          </Typography>
+                        )}
+                        {group.display_unit.no_of_restrooms != null && (
+                          <Typography className="flex items-center gap-1">
+                            <ShowerIcon size={15} />
+                            {group.display_unit.no_of_restrooms} bath
+                            {group.display_unit.no_of_restrooms === 1
+                              ? ""
+                              : "s"}
+                          </Typography>
+                        )}
+                        {group.display_unit.is_pool_available && (
+                          <Typography className="flex items-center gap-1">
+                            <PoolIcon size={20} /> Pool
+                          </Typography>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <Divider />
-
-          {/* Amenities */}
-          <div id="amenities" ref={setRef("amenities")}>
-            <SectionHeading>Amenities</SectionHeading>
-            <Box
-              display="grid"
-              gridTemplateColumns="repeat(auto-fill, minmax(160px, 1fr))"
-            // gap={1}
-            >
-              {[...amenities]
-                .sort((a, b) => a.display_order - b.display_order)
-                .map((item) => {
-                  const Icon = amenityIconMap[item.amenity_id];
-                  return (
-                    <Box
-                      key={item.amenity_id}
-                      display="flex"
-                      alignItems="center"
-                      gap={1}
-                      sx={{ py: 0.75 }}
-                    >
-                      {Icon && (
-                        <Icon
-                          size={item.amenity_id == "swimmingpool" ? 22 : 16}
-                        />
-                      )}
-                      <Typography>{item.name}</Typography>
-                    </Box>
-                  );
-                })}
-            </Box>
-          </div>
-
-          <Divider />
-
-          {/* Food Menu */}
-          {propertyDetails.meals_available && foodMenu && (
-            <>
-              <div id="food-menu" ref={setRef("food-menu")}>
-                <SectionHeading>Food Menu</SectionHeading>
-                <ReadMore text={foodMenu.description ?? ""} maxLength={200} />
-                <div className="flex gap-4 my-4">
-                  {foodMenu.isVeg && (
-                    <div className="flex items-center gap-2 text-sm">
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                      >
-                        <rect
-                          x="0.5"
-                          y="0.5"
-                          width="23"
-                          height="23"
-                          rx="1.5"
-                          fill="white"
-                          stroke="#11BF0E"
-                        />
-                        <rect
-                          x="5"
-                          y="5"
-                          width="14"
-                          height="14"
-                          rx="7"
-                          fill="#11BF0E"
-                        />
-                      </svg>
-                      Veg
-                    </div>
-                  )}
-                  {foodMenu.isNonVeg && (
-                    <div className="flex items-center gap-2 text-sm">
-                      <svg
-                        width="20"
-                        height="20"
-                        viewBox="0 0 24 24"
-                        fill="none"
-                      >
-                        <rect
-                          x="0.5"
-                          y="0.5"
-                          width="23"
-                          height="23"
-                          rx="1.5"
-                          fill="white"
-                          stroke="#FA4B4B"
-                        />
-                        <rect
-                          x="5"
-                          y="5"
-                          width="14"
-                          height="14"
-                          rx="7"
-                          fill="#FA4B4B"
-                        />
-                      </svg>
-                      Non-Veg
-                    </div>
-                  )}
-                </div>
-                <div className="grid grid-cols-2 gap-x-6 gap-y-1 mb-4 max-w-xs">
-                  {[
-                    ["Breakfast", foodMenu.breakfastTime],
-                    ["Lunch", foodMenu.lunchTime],
-                    ["High Tea", foodMenu.highteaTime],
-                    ["Dinner", foodMenu.dinnerTime],
-                  ].map(([label, time]) => (
-                    <Typography
-                      key={label}
-                      variant="body2"
-                      color="text.secondary"
-                    >
-                      <span className="font-medium text-foreground">
-                        {label}
-                      </span>
-                      {time ? ` · ${time}` : ""}
-                    </Typography>
-                  ))}
-                </div>
-                <Button
-                  variant="outlined"
-                  size="small"
-                  endIcon={<ArrowRight size={14} />}
-                  onClick={() => window.open(foodMenu.menuUrl)}
-                >
-                  View Full Menu
-                </Button>
+                ))}
               </div>
-              <Divider />
-            </>
-          )}
+            </div>
 
-          {/* House Rules */}
-          <div id="house-rules" ref={setRef("house-rules")}>
-            <SectionHeading>House Rules</SectionHeading>
-            <ul className="flex flex-col gap-2">
-              {houseRules.map((item) => (
-                <li key={item.rule_id} className="flex items-start gap-2">
-                  <span className="mt-2 w-1 h-1 rounded-full bg-gray-400 shrink-0" />
-                  <Typography>{item.description}</Typography>
-                </li>
-              ))}
-            </ul>
-          </div>
+            <Divider />
 
-          <Divider />
+            {/* Amenities */}
+            <div id="amenities" ref={setRef("amenities")}>
+              <SectionHeading>Amenities</SectionHeading>
+              <Box
+                display="grid"
+                gridTemplateColumns="repeat(auto-fill, minmax(160px, 1fr))"
+                // gap={1}
+              >
+                {[...amenities]
+                  .sort((a, b) => a.display_order - b.display_order)
+                  .map((item) => {
+                    const Icon = amenityIconMap[item.amenity_id];
+                    return (
+                      <Box
+                        key={item.amenity_id}
+                        display="flex"
+                        alignItems="center"
+                        gap={1}
+                        sx={{ py: 0.75 }}
+                      >
+                        {Icon && (
+                          <Icon
+                            size={item.amenity_id == "swimmingpool" ? 22 : 16}
+                          />
+                        )}
+                        <Typography>{item.name}</Typography>
+                      </Box>
+                    );
+                  })}
+              </Box>
+            </div>
 
-          {/* Cancellation */}
-          <div id="cancellation" ref={setRef("cancellation")}>
-            <SectionHeading>Cancellation Policy</SectionHeading>
-            <CancellationPolicy />
-          </div>
+            <Divider />
 
-          {/* Nearby */}
-          {nearby.length > 0 && (
-            <>
-              <Divider />
-              <div id="nearby" ref={setRef("nearby")}>
-                <SectionHeading>Nearby Attractions</SectionHeading>
-                <Carousel
-                  spaceBetween={12}
-                  slidesPerView={1.4}
-                  breakpoints={{
-                    480: { slidesPerView: 1.8 },
-                    640: { slidesPerView: 2.2 },
-                    900: { slidesPerView: 3 },
-                  }}
-                  showDots={false}
-                  arrowPosition="outside"
-                  arrowVisibility={nearby.length < 4 ? "hidden" : "hover"}
-                >
-                  <>
-                    {nearby.map((item) => (
-                      <SwiperSlide key={item.attraction_id}>
-                        <Card className="overflow-hidden">
-                          <div
-                            className="relative"
-                            style={{ aspectRatio: "4/3" }}
-                          >
-                            <Image
-                              src={item.imageUrl}
-                              alt={item.title}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                          <div className="p-3">
-                            <Typography variant="subtitle2" fontWeight={600}>
-                              {item.title}
-                            </Typography>
-                            <Typography
-                              variant="caption"
-                              color="text.secondary"
-                            >
-                              {item.distance} away
-                            </Typography>
-                            <ReadMore
-                              textVariant="caption"
-                              text={item.description}
-                              maxLength={80}
-                            />
-                          </div>
-                        </Card>
-                      </SwiperSlide>
+            {/* Food Menu */}
+            {propertyDetails.meals_available && foodMenu && (
+              <>
+                <div id="food-menu" ref={setRef("food-menu")}>
+                  <SectionHeading>Food Menu</SectionHeading>
+                  <ReadMore text={foodMenu.description ?? ""} maxLength={200} />
+                  <div className="flex gap-4 my-4">
+                    {foodMenu.isVeg && (
+                      <div className="flex items-center gap-2 text-sm">
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                        >
+                          <rect
+                            x="0.5"
+                            y="0.5"
+                            width="23"
+                            height="23"
+                            rx="1.5"
+                            fill="white"
+                            stroke="#11BF0E"
+                          />
+                          <rect
+                            x="5"
+                            y="5"
+                            width="14"
+                            height="14"
+                            rx="7"
+                            fill="#11BF0E"
+                          />
+                        </svg>
+                        Veg
+                      </div>
+                    )}
+                    {foodMenu.isNonVeg && (
+                      <div className="flex items-center gap-2 text-sm">
+                        <svg
+                          width="20"
+                          height="20"
+                          viewBox="0 0 24 24"
+                          fill="none"
+                        >
+                          <rect
+                            x="0.5"
+                            y="0.5"
+                            width="23"
+                            height="23"
+                            rx="1.5"
+                            fill="white"
+                            stroke="#FA4B4B"
+                          />
+                          <rect
+                            x="5"
+                            y="5"
+                            width="14"
+                            height="14"
+                            rx="7"
+                            fill="#FA4B4B"
+                          />
+                        </svg>
+                        Non-Veg
+                      </div>
+                    )}
+                  </div>
+                  <div className="grid grid-cols-2 gap-x-6 gap-y-1 mb-4 max-w-xs">
+                    {[
+                      ["Breakfast", foodMenu.breakfastTime],
+                      ["Lunch", foodMenu.lunchTime],
+                      ["High Tea", foodMenu.highteaTime],
+                      ["Dinner", foodMenu.dinnerTime],
+                    ].map(([label, time]) => (
+                      <Typography
+                        key={label}
+                        variant="body2"
+                        color="text.secondary"
+                      >
+                        <span className="font-medium text-foreground">
+                          {label}
+                        </span>
+                        {time ? ` · ${time}` : ""}
+                      </Typography>
                     ))}
-                  </>
-                </Carousel>
-              </div>
-            </>
-          )}
-
-          {/* FAQ: plain, always-visible text so crawlers can read it */}
-          <Divider />
-          <div id="faq">
-            <SectionHeading>Frequently Asked Questions</SectionHeading>
-            <div className="flex flex-col gap-4">
-              {faqs.map((f) => (
-                <div key={f.q}>
-                  <Typography
-                    variant="subtitle1"
-                    component="h3"
-                    fontWeight={600}
-                  >
-                    {f.q}
-                  </Typography>
-                  <Typography color="text.secondary">{f.a}</Typography>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Location */}
-          {propertyDetails.map_location && (
-            <>
-              <Divider />
-              <div id="location" ref={setRef("location")} className="mb-6">
-                <SectionHeading>Location</SectionHeading>
-                <div
-                  className="w-full overflow-hidden rounded-lg"
-                  style={{ height: 320 }}
-                >
-                  <iframe
-                    src={propertyDetails.map_location}
-                    width="100%"
-                    height="100%"
-                    allowFullScreen
-                    loading="lazy"
-                    referrerPolicy="no-referrer-when-downgrade"
-                    title={`${propertyDetails.name} location`}
-                  />
-                </div>
-                {coord && (
+                  </div>
                   <Button
                     variant="outlined"
                     size="small"
-                    sx={{ mt: 2 }}
                     endIcon={<ArrowRight size={14} />}
-                    onClick={() =>
-                      window.open(
-                        `https://www.google.com/maps/dir/?api=1&destination=${coord.lat},${coord.lng}`,
-                        "_blank",
-                      )
-                    }
+                    onClick={() => window.open(foodMenu.menuUrl)}
                   >
-                    Get Directions
+                    View Full Menu
                   </Button>
-                )}
-              </div>
-            </>
-          )}
-        </div>
+                </div>
+                <Divider />
+              </>
+            )}
 
-        {/* ── Sticky booking widget (desktop) ──
+            {/* House Rules */}
+            <div id="house-rules" ref={setRef("house-rules")}>
+              <SectionHeading>House Rules</SectionHeading>
+              <ul className="flex flex-col gap-2">
+                {houseRules.map((item) => (
+                  <li key={item.rule_id} className="flex items-start gap-2">
+                    <span className="mt-2 w-1 h-1 rounded-full bg-gray-400 shrink-0" />
+                    <Typography>{item.description}</Typography>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <Divider />
+
+            {/* Cancellation */}
+            <div id="cancellation" ref={setRef("cancellation")}>
+              <SectionHeading>Cancellation Policy</SectionHeading>
+              <CancellationPolicy />
+            </div>
+
+            {/* Nearby */}
+            {nearby.length > 0 && (
+              <>
+                <Divider />
+                <div id="nearby" ref={setRef("nearby")}>
+                  <SectionHeading>Nearby Attractions</SectionHeading>
+                  <Carousel
+                    spaceBetween={12}
+                    slidesPerView={1.4}
+                    breakpoints={{
+                      480: { slidesPerView: 1.8 },
+                      640: { slidesPerView: 2.2 },
+                      900: { slidesPerView: 3 },
+                    }}
+                    showDots={false}
+                    arrowPosition="outside"
+                    arrowVisibility={nearby.length < 4 ? "hidden" : "hover"}
+                  >
+                    <>
+                      {nearby.map((item) => (
+                        <SwiperSlide key={item.attraction_id}>
+                          <Card className="overflow-hidden">
+                            <div
+                              className="relative"
+                              style={{ aspectRatio: "4/3" }}
+                            >
+                              <Image
+                                src={item.imageUrl}
+                                alt={item.title}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                            <div className="p-3">
+                              <Typography variant="subtitle2" fontWeight={600}>
+                                {item.title}
+                              </Typography>
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                              >
+                                {item.distance} away
+                              </Typography>
+                              <ReadMore
+                                textVariant="caption"
+                                text={item.description}
+                                maxLength={80}
+                              />
+                            </div>
+                          </Card>
+                        </SwiperSlide>
+                      ))}
+                    </>
+                  </Carousel>
+                </div>
+              </>
+            )}
+
+            {/* FAQ: plain, always-visible text so crawlers can read it */}
+            <Divider />
+            <div id="faq">
+              <SectionHeading>Frequently Asked Questions</SectionHeading>
+              <div className="flex flex-col gap-4">
+                {faqs.map((f) => (
+                  <div key={f.q}>
+                    <Typography
+                      variant="subtitle1"
+                      component="h3"
+                      fontWeight={600}
+                    >
+                      {f.q}
+                    </Typography>
+                    <Typography color="text.secondary">{f.a}</Typography>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Location */}
+            {propertyDetails.map_location && (
+              <>
+                <Divider />
+                <div id="location" ref={setRef("location")} className="mb-6">
+                  <SectionHeading>Location</SectionHeading>
+                  <div
+                    className="w-full overflow-hidden rounded-lg"
+                    style={{ height: 320 }}
+                  >
+                    <iframe
+                      src={propertyDetails.map_location}
+                      width="100%"
+                      height="100%"
+                      allowFullScreen
+                      loading="lazy"
+                      referrerPolicy="no-referrer-when-downgrade"
+                      title={`${propertyDetails.name} location`}
+                    />
+                  </div>
+                  {coord && (
+                    <Button
+                      variant="outlined"
+                      size="small"
+                      sx={{ mt: 2 }}
+                      endIcon={<ArrowRight size={14} />}
+                      onClick={() =>
+                        window.open(
+                          `https://www.google.com/maps/dir/?api=1&destination=${coord.lat},${coord.lng}`,
+                          "_blank",
+                        )
+                      }
+                    >
+                      Get Directions
+                    </Button>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
+
+          {/* ── Sticky booking widget (desktop) ──
              top = navbar + tab bar + small gap.
              Tab bar is ~44px; this keeps the widget
              flush below both sticky bars.
         ── */}
-        <div className="hidden md:block col-span-4">
-          <div className="sticky" style={{ top: `${NAVBAR_H.md + 44 + 12}px` }}>
-            <Typography variant="h6">Plan Your Exclusive Escape!</Typography>
-            <Card variant="elevation" sx={{ borderRadius: 2, backgroundImage: BgImg }}>
-              <BookingWidget
-                propertyId={propertyDetails.property_id}
-                propertyName={propertyDetails.name}
-                unitGroups={propertyDetails.unit_groups}
-                bookingType={propertyDetails.booking_type}
-                defaultCheckIn={checkIn}
-                defaultCheckOut={checkOut}
-                guests={guests ? Number(guests) : undefined}
-                onStateChange={setWidgetState}
-              />
-            </Card>
+          <div className="hidden md:block col-span-4">
+            <div
+              className="sticky"
+              style={{ top: `${NAVBAR_H.md + 44 + 12}px` }}
+            >
+              <Typography variant="h6">Plan Your Exclusive Escape!</Typography>
+              <Card
+                variant="elevation"
+                sx={{ borderRadius: 2, backgroundImage: BgImg }}
+              >
+                <BookingWidget
+                  propertyId={propertyDetails.property_id}
+                  propertyName={propertyDetails.name}
+                  unitGroups={propertyDetails.unit_groups}
+                  bookingType={propertyDetails.booking_type}
+                  defaultCheckIn={checkIn}
+                  defaultCheckOut={checkOut}
+                  guests={guests ? Number(guests) : undefined}
+                  onStateChange={setWidgetState}
+                />
+              </Card>
+            </div>
           </div>
         </div>
       </div>
