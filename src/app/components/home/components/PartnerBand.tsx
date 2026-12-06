@@ -85,9 +85,9 @@ export function PartnerBand() {
                 <Image
                   src={isDark ? p.light : p.dark}
                   alt={p.name}
-                  width={180}
+                  width={160}
                   height={60}
-                  sizes="(max-width: 600px) 110px, (max-width: 900px) 140px, 180px"
+                  sizes="(max-width: 600px) 110px, (max-width: 900px) 140px, 160px"
                   style={{
                     width: "100%",
                     height: "100%",
