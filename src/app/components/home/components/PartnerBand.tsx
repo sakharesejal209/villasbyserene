@@ -44,11 +44,6 @@ export function PartnerBand() {
 
   return (
     <section>
-      {/* <Image
-        className="w-full"
-        alt="VillasBySerene: candy cane stripe"
-        src={candyCane}
-      /> */}
       <Box
         sx={{
           py: 2,
@@ -58,12 +53,6 @@ export function PartnerBand() {
           background: theme.palette.mode === "dark" ? "#1A1F1A" : "#FAF8F5",
         }}
       >
-        {/* <div className="text-center mb-10 md:mb-12">
-        <Typography variant="h4" sx={{ mb: 1 }}>
-          Also listed on
-        </Typography>
-      </div> */}
-
         {/* Scrolling track */}
         <Box sx={{ overflow: "hidden", position: "relative" }}>
           <Box
@@ -110,11 +99,6 @@ export function PartnerBand() {
           </Box>
         </Box>
       </Box>
-      {/* <Image
-        className="w-full"
-        alt="VillasBySerene: candy cane stripe"
-        src={candyCane}
-      /> */}
     </section>
   );
 }

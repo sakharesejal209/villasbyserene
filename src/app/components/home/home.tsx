@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Fab, useMediaQuery, useTheme } from "@mui/material";
+import { Fab, useTheme } from "@mui/material";
 import { IoLogoWhatsapp as WhatsApp } from "react-icons/io5";
 
 import { motion } from "motion/react";
@@ -70,7 +70,6 @@ const Home = () => {
   >([]);
   const [selectedPropTheme, setSelectedPropTheme] = useState<string>("");
   const theme = useTheme();
-  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const handleThemeSelection = useCallback(
     (proptheme: string) => {
@@ -99,7 +98,7 @@ const Home = () => {
   return (
     <div>
       {/* 1. Hero — video parallax + search + trust bar */}
-      <HeroSection theme={theme} isMobile={isMobile} />
+      <HeroSection theme={theme} />
 
       {/* 2. Featured Villas — highest conversion section (NEW) */}
       <FeaturedVillas />

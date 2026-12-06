@@ -48,7 +48,7 @@ export const ThemeSection = ({ onThemeSelect }: Props) => {
               `}</style>
 
               <Image
-                className="w-12 md:w-30 rotate-4"
+                className="hidden md:block w-12 md:w-30 rotate-4"
                 style={{
                   animation: "gentleRock 3s ease-in-out infinite",
                   transformOrigin: "bottom center",

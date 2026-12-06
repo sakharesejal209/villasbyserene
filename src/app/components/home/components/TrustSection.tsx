@@ -113,21 +113,11 @@ export const TrustSection = () => {
     <section style={{ paddingBottom: 0 }}>
       <Box
         sx={{
-          display: 'flex',
-          alignItems: 'center',
-          animation: "vbs-marquee 28s linear infinite",
-          "&:hover": { animationPlayState: "paused" },
-          "@keyframes vbs-marquee": {
-            "0%": { transform: "translateX(0)" },
-            "100%": { transform: "translateX(-50%)" },
-          },
+          width: "100%",
+          overflow: "hidden",
+          alignItems: "center",
         }}
       >
-        <Image
-          className="w-full"
-          alt="VillasBySerene: candy cane stripe"
-          src={candyCane}
-        />
         <Image
           className="w-full"
           alt="VillasBySerene: candy cane stripe"

@@ -3,7 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
-import { Box, Drawer, IconButton, Theme, Typography } from "@mui/material";
+import {
+  Box,
+  Drawer,
+  IconButton,
+  Theme,
+  Typography,
+  useMediaQuery,
+} from "@mui/material";
 import { IoCloseOutline as CloseIcon } from "react-icons/io5";
 import SearchBox from "../searchBox";
 import pool from "../../../../../public/assets/poonam-villa2Fpoonam-villa-swimming-pool.webp";
@@ -60,14 +67,13 @@ const SLIDE_INTERVAL = 6500;
 
 export default function HeroSection({
   theme,
-  isMobile,
 }: Readonly<{
   theme: Theme;
-  isMobile: boolean;
 }>) {
   const heroRef = useRef<HTMLDivElement>(null);
   const { scrollY } = useScroll();
   const heroY = useTransform(scrollY, [0, 600], [0, 180]);
+  const isMobile = useMediaQuery(theme.breakpoints.down("md"));
 
   const [drawerOpen, setDrawerOpen] = useState(false);
 
