@@ -26,7 +26,7 @@ export default function AuthCallbackPage() {
     }
 
     // Replace so the user can't go back to this page via the browser back button
-    router.replace(safeReturn);
+    window.location.replace(safeReturn);
   }, [router]);
 
   return (
