@@ -262,15 +262,22 @@ const StaysMainContainer: FC = () => {
             sx={{
               px: 1,
               py: 1,
-              zIndex: '50',
-              width: '100%',
+              zIndex: "50",
+              width: "100%",
               display: "flex",
               flexDirection: "column",
               gap: 1,
             }}
           >
             {/* Breadcrumb row */}
-            <Box sx={{ display: "flex", alignItems: "center", gap: 0.5, width: '100%' }}>
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                gap: 0.5,
+                width: "100%",
+              }}
+            >
               <Typography variant="body2" color="text.secondary">
                 <Link href="/">Home</Link>
               </Typography>
@@ -327,20 +334,12 @@ const StaysMainContainer: FC = () => {
           setFilters={noopSetFilters}
           setopenFilters={setopenFilters}
         />
-        <Stays
-          propertiesData={filteredProperties}
-          location={filters.location}
-          loading={loading}
-        />
+        <Stays propertiesData={filteredProperties} />
       </div>
 
       {/* Mobile */}
       <section className="md:hidden h-full w-full grid relative py-5! mt-10">
-        <Stays
-          propertiesData={filteredProperties}
-          location={filters.location}
-          loading={loading}
-        />
+        <Stays propertiesData={filteredProperties} />
 
         <Slide appear={false} direction="up" in={!trigger}>
           <Paper className="md:hidden fixed bottom-5 left-5 h-fit w-[90%] px-4 py-3 z-50 rounded-3xl">

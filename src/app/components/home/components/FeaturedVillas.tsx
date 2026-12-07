@@ -1,9 +1,5 @@
-// src/app/home/components/FeaturedVillas.tsx
-// NEW SECTION — highest conversion impact
-// Shows bookable villa cards directly on homepage
 "use client";
 
-import { useCallback } from "react";
 import {
   Box,
   Button,
@@ -28,7 +24,6 @@ import { formatINR } from "@/app/components/property/BookingWidget";
 import Carousel from "@/application/carousel";
 import { SwiperSlide } from "swiper/react";
 import Link from "next/link";
-import { BiChevronRightCircle } from "react-icons/bi";
 import { FiArrowRight } from "react-icons/fi";
 
 export const FeaturedVillas = () => {
@@ -54,12 +49,6 @@ export const FeaturedVillas = () => {
 
     return test;
   }
-
-  const handleNavigate = useCallback(
-    (name: string, id: string) =>
-      router.push(`/property/${toPropertySlug(name, id)}`),
-    [router],
-  );
 
   if (!featured.length) return null;
 

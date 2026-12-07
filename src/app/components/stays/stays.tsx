@@ -15,12 +15,9 @@ import {
   IoPeopleOutline as PeopleIcon,
   IoBedOutline as BedIcon,
 } from "react-icons/io5";
-import { IoIosArrowForward as ArrowForward } from "react-icons/io";
 
-import { startCase, camelCase } from "lodash";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import Image from "next/image";
-import Link from "next/link";
 
 import { Carousel, EmptyState } from "@/application/default";
 import { SwiperSlide } from "swiper/react";
@@ -31,12 +28,10 @@ import {
   PropertyDetailDTO,
   PropertyListItemDTO,
 } from "@/app/@types";
-import StaysTopBar from "./StaysTopBar";
+import Link from "next/link";
 
 type StaysPropType = {
-  location: string;
   propertiesData: PropertyListItemDTO[];
-  loading?: boolean;
 };
 
 export const getAccomodation = (type: string) => {
@@ -61,8 +56,7 @@ function toPropertySlug(name: string, id: string): string {
     .trim()}-${id.slice(0, 8)}`;
 }
 
-const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
-  const router = useRouter();
+const Stays = ({ propertiesData }: StaysPropType) => {
   const searchParams = useSearchParams();
   const theme = useTheme();
   const [fits, setFits] = useState<Record<string, "cover" | "contain">>({});
@@ -80,52 +74,8 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
     return `/property/${slug}${params.toString() ? `?${params.toString()}` : ""}`;
   };
 
-  const toPascalCase = (str: string) =>
-    startCase(camelCase(str.replaceAll("-", " ")));
-
   return (
     <div className="col-span-12 md:col-span-9 w-full px-4 min-h-screen">
-      {/* Breadcrumb */}
-      {/* <Box
-        sx={{
-          display: "flex",
-          alignItems: "center",
-          gap: 0.5,
-          mb: 2,
-          mt: { xs: 2, md: 2 },
-        }}
-      >
-        <Typography variant="body2" color="text.secondary">
-          <Link href="/">Home</Link>
-        </Typography>
-        <ArrowForward fontSize={10} color={theme.palette.text.disabled} />
-        <Typography variant="body2" color="text.secondary">
-          {location === "all"
-            ? "All Properties"
-            : `Properties in ${toPascalCase(location)}`}
-        </Typography>
-      </Box> */}
-
-      {/* Heading */}
-      {/* <Box>
-        <Typography variant="h4" fontWeight={800}>
-          {location === "all"
-            ? "All Properties"
-            : `Properties in ${toPascalCase(location)}`}
-        </Typography>
-        <Typography variant="body2" color="text.secondary" sx={{ mt: 0.25 }}>
-          {propertiesData.length} propert
-          {propertiesData.length === 1 ? "y" : "ies"} found
-        </Typography>
-      </Box> */}
-
-      {/* Primary search bar — location, dates, guests */}
-      {/* <StaysTopBar
-        initialCheckIn={checkIn}
-        initialCheckOut={checkOut}
-        loading={loading}
-      /> */}
-
       {propertiesData.length ? (
         <Box
           sx={{
@@ -143,216 +93,220 @@ const Stays = ({ location, propertiesData, loading }: StaysPropType) => {
             const url = buildUrl(item);
 
             return (
-              <Card
+              <Link
                 key={item.property_id}
-                elevation={0}
-                onClick={() => router.push(url)}
-                className="group"
-                sx={{
-                  display: "flex",
-                  flexDirection: "column",
-                  border: "1px solid",
-                  borderColor: "divider",
-                  overflow: "hidden",
-                  cursor: "pointer",
-                  transition: "all 0.2s ease",
+                href={url}
+                prefetch={false}
+                aria-label={item.name}
+                style={{
+                  textDecoration: "none",
+                  color: "inherit",
+                  display: "grid", // ← grid, not flex
                 }}
               >
-                {/* Image */}
-                <Box
+                <Card
+                  elevation={0}
+                  className="group"
                   sx={{
-                    position: "relative",
-                    aspectRatio: "16/9",
-                    overflow: "hidden",
-                  }}
-                >
-                  <Carousel
-                    slidesPerView={1}
-                    variant="dark"
-                    hideArrows
-                    arrowVisibility="hover"
-                  >
-                    <>
-                      {item.carousel_images.map((e, idx) => (
-                        <SwiperSlide key={idx}>
-                          <Box
-                            sx={{
-                              position: "relative",
-                              width: "100%",
-                              aspectRatio: "16/9",
-                            }}
-                          >
-                            <Image
-                              src={e?.image_url ?? ""}
-                              alt={e?.image_alt ?? item.name}
-                              fill
-                              className="transition-transform! duration-300! group-hover:scale-105"
-                              style={{
-                                objectFit:
-                                  fits[`${item.property_id}-${idx}`] ?? "cover",
-                                objectPosition: "center",
-                                transition: "transform 0.3s ease",
-                              }}
-                              onLoadingComplete={(img) => {
-                                const ratio =
-                                  img.naturalWidth / img.naturalHeight;
-                                setFits((prev) => ({
-                                  ...prev,
-                                  [`${item.property_id}-${idx}`]:
-                                    ratio < 1 ? "contain" : "cover",
-                                }));
-                              }}
-                              sizes="(max-width: 600px) 100vw, 50vw"
-                              priority={idx === 0}
-                            />
-                          </Box>
-                        </SwiperSlide>
-                      ))}
-                    </>
-                  </Carousel>
-                </Box>
-
-                {/* Content */}
-                <Box
-                  sx={{
-                    p: 2.5,
                     display: "flex",
                     flexDirection: "column",
-                    flex: 1,
+                    border: "1px solid",
+                    borderColor: "divider",
+                    overflow: "hidden",
+                    cursor: "pointer",
+                    transition: "all 0.2s ease",
                   }}
                 >
-                  {/* Name + location */}
-                  <Typography variant="h5" sx={{ mb: 0.25, lineHeight: 1.3 }}>
-                    {item.name}
-                  </Typography>
-                  <Typography
-                    variant="body1"
-                    color="text.secondary"
-                    sx={{ mb: 1.5 }}
+                  {/* Image */}
+                  <Box
+                    sx={{
+                      position: "relative",
+                      aspectRatio: "16/9",
+                      overflow: "hidden",
+                    }}
                   >
-                    {item.area}, {item.state}
-                  </Typography>
-
-                  {/* Stats */}
-                  <Box sx={{ display: "flex", gap: 2, mb: 1.5 }}>
-                    <Box
-                      sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
+                    <Carousel
+                      slidesPerView={1}
+                      variant="dark"
+                      hideArrows
+                      arrowVisibility="hover"
                     >
-                      <PeopleIcon
-                        fontSize={18}
-                        color={theme.palette.text.secondary}
-                      />
-                      <Typography variant="body2" color="text.secondary">
-                        {item.max_capacity} guests
-                      </Typography>
-                    </Box>
-                    <Box
-                      sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
-                    >
-                      <BedIcon
-                        fontSize={18}
-                        color={theme.palette.text.secondary}
-                      />
-                      <Typography variant="body2" color="text.secondary">
-                        {item.bedroom_count} bedroom
-                        {item.bedroom_count === 1 ? "" : "s"}
-                      </Typography>
-                    </Box>
+                      <>
+                        {item.carousel_images.map((e, idx) => (
+                          <SwiperSlide key={idx}>
+                            <Box
+                              sx={{
+                                position: "relative",
+                                width: "100%",
+                                aspectRatio: "16/9",
+                              }}
+                            >
+                              <Image
+                                src={e?.image_url ?? ""}
+                                alt={e?.image_alt ?? item.name}
+                                fill
+                                className="transition-transform! duration-300! group-hover:scale-105"
+                                style={{
+                                  objectFit:
+                                    fits[`${item.property_id}-${idx}`] ??
+                                    "cover",
+                                  objectPosition: "center",
+                                  transition: "transform 0.3s ease",
+                                }}
+                                onLoadingComplete={(img) => {
+                                  const ratio =
+                                    img.naturalWidth / img.naturalHeight;
+                                  setFits((prev) => ({
+                                    ...prev,
+                                    [`${item.property_id}-${idx}`]:
+                                      ratio < 1 ? "contain" : "cover",
+                                  }));
+                                }}
+                                sizes="(max-width: 600px) 100vw, 50vw"
+                                priority={idx === 0}
+                              />
+                            </Box>
+                          </SwiperSlide>
+                        ))}
+                      </>
+                    </Carousel>
                   </Box>
 
-                  {/* Themes */}
-                  {!!item.themes.filter((t) => t.theme_id !== "entireHome")
-                    .length && (
+                  {/* Content */}
+                  <Box
+                    sx={{
+                      p: 2.5,
+                      display: "flex",
+                      flexDirection: "column",
+                      flex: 1,
+                    }}
+                  >
+                    <Typography variant="h5" sx={{ mb: 0.25, lineHeight: 1.3 }}>
+                      {item.name}
+                    </Typography>
+                    <Typography
+                      variant="body1"
+                      color="text.secondary"
+                      sx={{ mb: 1.5 }}
+                    >
+                      {item.area}, {item.state}
+                    </Typography>
+
+                    <Box sx={{ display: "flex", gap: 2, mb: 1.5 }}>
+                      <Box
+                        sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
+                      >
+                        <PeopleIcon
+                          fontSize={18}
+                          color={theme.palette.text.secondary}
+                        />
+                        <Typography variant="body2" color="text.secondary">
+                          {item.max_capacity} guests
+                        </Typography>
+                      </Box>
+                      <Box
+                        sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
+                      >
+                        <BedIcon
+                          fontSize={18}
+                          color={theme.palette.text.secondary}
+                        />
+                        <Typography variant="body2" color="text.secondary">
+                          {item.bedroom_count} bedroom
+                          {item.bedroom_count === 1 ? "" : "s"}
+                        </Typography>
+                      </Box>
+                    </Box>
+
+                    {!!item.themes.filter((t) => t.theme_id !== "entireHome")
+                      .length && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          gap: 0.75,
+                          flexWrap: "wrap",
+                          mb: 1.5,
+                        }}
+                      >
+                        {item.themes
+                          .filter((t) => t.theme_id !== "entireHome")
+                          .slice(0, 3)
+                          .map((t) => (
+                            <Chip
+                              key={t.theme_id}
+                              label={
+                                propertyThemeMap[t.theme_id]?.label ??
+                                t.theme_id
+                              }
+                              size="small"
+                              variant="outlined"
+                              sx={{ fontSize: 11, height: 22, borderRadius: 1 }}
+                            />
+                          ))}
+                      </Box>
+                    )}
+
+                    <Box sx={{ flex: 1 }} />
+                    <Divider sx={{ mb: 1.5 }} />
+
                     <Box
                       sx={{
                         display: "flex",
-                        gap: 0.75,
-                        flexWrap: "wrap",
-                        mb: 1.5,
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1,
                       }}
                     >
-                      {item.themes
-                        .filter((t) => t.theme_id !== "entireHome")
-                        .slice(0, 3)
-                        .map((t) => (
-                          <Chip
-                            key={t.theme_id}
-                            label={
-                              propertyThemeMap[t.theme_id]?.label ?? t.theme_id
-                            }
-                            size="small"
-                            variant="outlined"
-                            sx={{ fontSize: 11, height: 22, borderRadius: 1 }}
-                          />
-                        ))}
-                    </Box>
-                  )}
-
-                  <Box sx={{ flex: 1 }} />
-                  <Divider sx={{ mb: 1.5 }} />
-
-                  {/* Price + CTA */}
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      justifyContent: "space-between",
-                      gap: 1,
-                    }}
-                  >
-                    <Box>
-                      {priceResult ? (
-                        <Box
-                          sx={{
-                            display: "flex",
-                            alignItems: "baseline",
-                            gap: 0.5,
-                          }}
-                        >
-                          {priceResult.type === "starting" && (
+                      <Box>
+                        {priceResult ? (
+                          <Box
+                            sx={{
+                              display: "flex",
+                              alignItems: "baseline",
+                              gap: 0.5,
+                            }}
+                          >
+                            {priceResult.type === "starting" && (
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                              >
+                                From
+                              </Typography>
+                            )}
+                            <Typography
+                              variant="h5"
+                              fontWeight={600}
+                              color="primary"
+                            >
+                              ₹{priceResult.price.toLocaleString("en-IN")}/-
+                            </Typography>
                             <Typography
                               variant="caption"
                               color="text.secondary"
                             >
-                              From
+                              Onwards
                             </Typography>
-                          )}
+                          </Box>
+                        ) : (
                           <Typography
-                            variant="h5"
-                            fontWeight={600}
-                            color="primary"
+                            variant="body2"
+                            color="text.secondary"
+                            fontWeight={500}
                           >
-                            ₹{priceResult.price.toLocaleString("en-IN")}/-
+                            Enquire for pricing
                           </Typography>
-                          <Typography variant="caption" color="text.secondary">
-                            { "Onwards"}
-                          </Typography>
-                        </Box>
-                      ) : (
-                        <Typography
-                          variant="body2"
-                          color="text.secondary"
-                          fontWeight={500}
-                        >
-                          Enquire for pricing
-                        </Typography>
-                      )}
-                    </Box>
+                        )}
+                      </Box>
 
-                    {/* CTA */}
-                    <Button
-                      variant="contained"
-                      size="small"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        router.push(url);
-                      }}
-                    >
-                      {isDirect ? "Book Now" : "Enquire Now"}
-                    </Button>
+                      {/* Span, not Button — navigation handled by outer Link */}
+                      <Button variant="contained" size="small">
+                        {isDirect ? "Book Now" : "Enquire Now"}
+                      </Button>
+                    </Box>
                   </Box>
-                </Box>
-              </Card>
+                </Card>
+              </Link>
             );
           })}
         </Box>
