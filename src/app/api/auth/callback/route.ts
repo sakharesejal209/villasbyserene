@@ -11,20 +11,38 @@ export async function GET(req: NextRequest) {
     return NextResponse.redirect(new URL("/", req.url));
   }
 
-  const response = NextResponse.redirect(new URL(safeReturn, req.url));
+  // NextResponse.redirect() + cookies.set() on the same response is unreliable
+  // in Next.js App Router — the cookie is not always committed before the redirect.
+  // Instead, return a minimal HTML page that immediately calls our session endpoint
+  // (same-origin POST) to set the cookie, then redirects to the return URL.
+  // This guarantees the cookie is set before the user lands on the page.
+  const html = `<!doctype html>
+<html>
+  <head><meta charset="utf-8" /><title>Signing in…</title></head>
+  <body>
+    <script>
+      fetch('/api/auth/session', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: ${JSON.stringify(token)} }),
+      })
+        .then(function(res) {
+          if (res.ok) {
+            window.location.replace(${JSON.stringify(safeReturn)});
+          } else {
+            window.location.replace('/');
+          }
+        })
+        .catch(function() {
+          window.location.replace('/');
+        });
+    </script>
+    <p style="font-family:sans-serif;padding:2rem">Signing in, please wait…</p>
+  </body>
+</html>`;
 
-  // Set cookie on villasbyserene.in (the frontend domain).
-  // SameSite=lax works here because this is a same-domain route —
-  // the cookie is set by Next.js, not by the Render backend.
-  // This is what iOS WebKit requires: cookies must be set by the
-  // domain that will subsequently read them.
-  response.cookies.set("user_token", token, {
-    httpOnly: true,
-    secure: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 7 * 24 * 60 * 60, // 7 days in seconds
+  return new NextResponse(html, {
+    status: 200,
+    headers: { "Content-Type": "text/html" },
   });
-
-  return response;
 }
