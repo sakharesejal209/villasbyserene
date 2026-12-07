@@ -47,15 +47,6 @@ export const getAccomodation = (type: string) => {
   }
 };
 
-function toPropertySlug(name: string, id: string): string {
-  return `${name
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9\s]/g, "")
-    .replaceAll(/\s+/g, "-")
-    .replaceAll(/-+/g, "-")
-    .trim()}-${id.slice(0, 8)}`;
-}
-
 const Stays = ({ propertiesData }: StaysPropType) => {
   const searchParams = useSearchParams();
   const theme = useTheme();
@@ -66,12 +57,11 @@ const Stays = ({ propertiesData }: StaysPropType) => {
   const guests = searchParams.get("guests");
 
   const buildUrl = (property: PropertyListItemDTO) => {
-    const slug = toPropertySlug(property.name, property.property_id);
     const params = new URLSearchParams();
     if (checkIn) params.set("checkIn", checkIn);
     if (checkOut) params.set("checkOut", checkOut);
     if (guests) params.set("guests", guests);
-    return `/property/${slug}${params.toString() ? `?${params.toString()}` : ""}`;
+    return `/property/${property.slug}${params.toString() ? `?${params.toString()}` : ""}`;
   };
 
   return (

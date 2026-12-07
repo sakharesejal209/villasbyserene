@@ -43,18 +43,8 @@ export const ThemeDrawer = ({
   const isSmallScreen = useMediaQuery(theme.breakpoints.down("md"));
   const [fits, setFits] = useState<Record<number, "cover" | "contain">>({});
 
-  function toPropertySlug(name: string, id: string): string {
-    return `${name
-      .toLowerCase()
-      .replaceAll(/[^a-z0-9\s]/g, "")
-      .replaceAll(/\s+/g, "-")
-      .replaceAll(/-+/g, "-")
-      .trim()}-${id.slice(0, 8)}`;
-  }
-
   const handleSelect = useCallback(
-    (name: string, id: string) =>
-      router.push(`/property/${toPropertySlug(name, id)}`),
+    (slug: string) => router.push(`/property/${slug}`),
     [router],
   );
 
@@ -111,9 +101,7 @@ export const ThemeDrawer = ({
                       <SwiperSlide
                         key={idx}
                         className="cursor-pointer"
-                        onClick={() =>
-                          handleSelect(item.name, item.property_id)
-                        }
+                        onClick={() => handleSelect(item.slug)}
                       >
                         <div className="relative w-full aspect-[5/3] md:aspect-[16/9] overflow-hidden">
                           <Image
@@ -140,7 +128,7 @@ export const ThemeDrawer = ({
                 <Typography
                   variant="h5"
                   className="cursor-pointer"
-                  onClick={() => handleSelect(item.name, item.property_id)}
+                  onClick={() => handleSelect(item.slug)}
                 >
                   {item.name}
                 </Typography>

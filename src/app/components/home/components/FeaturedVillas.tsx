@@ -35,21 +35,6 @@ export const FeaturedVillas = () => {
   // Show first 4 properties that have direct booking enabled
   const featured = properties.filter((p) => p.booking_type === "DIRECT");
 
-  // Fallback to any properties if none are direct
-  // const display = featured.length > 0 ? featured : properties.slice(0, 4);
-
-  function toPropertySlug(name: string, id: string): string {
-    const test = `${name
-      .toLowerCase()
-      .replaceAll(/[^a-z0-9\s]/g, "")
-      .replaceAll(/\s+/g, "-")
-      .replaceAll(/-+/g, "-")
-      .trim()}-${id.slice(0, 8)}`;
-    console.log("test:", test);
-
-    return test;
-  }
-
   if (!featured.length) return null;
 
   return (
@@ -98,7 +83,6 @@ export const FeaturedVillas = () => {
           arrowPosition="outside"
         >
           {featured.map((property, idx) => {
-            const slug = toPropertySlug(property.name, property.property_id);
             const bannerImg =
               property.banner_image?.image_url ??
               property.carousel_images?.[0]?.image_url ??
@@ -123,7 +107,7 @@ export const FeaturedVillas = () => {
                 >
                   {/* Single Link wrapping the whole card — gives Google the villa name as anchor context */}
                   <Link
-                    href={`/property/${slug}`}
+                    href={`/property/${property.slug}`}
                     prefetch={false}
                     aria-label={property.name}
                     style={{ textDecoration: "none", display: "block" }}

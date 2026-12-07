@@ -4,15 +4,6 @@ const BASE_URL = "https://www.villasbyserene.in";
 const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "https://vbs-be.onrender.com";
 
-function toPropertySlug(name: string, id: string): string {
-  return `${name
-    .toLowerCase()
-    .replaceAll(/[^a-z0-9\s]/g, "")
-    .replaceAll(/\s+/g, "-")
-    .replaceAll(/-+/g, "-")
-    .trim()}-${id.slice(0, 8)}`;
-}
-
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   // ── Static routes ─────────────────────────────────────────────
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -95,8 +86,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     if (res.ok) {
       const properties = await res.json();
       propertyRoutes = properties.map(
-        (p: { name: string; property_id: string; created_at: string }) => ({
-          url: `${BASE_URL}/property/${toPropertySlug(p.name, p.property_id)}`,
+        (p: { name: string; property_id: string; created_at: string, slug: string }) => ({
+          url: `${BASE_URL}/property/${p.slug}`,
           lastModified: new Date(p.created_at),
           changeFrequency: "daily" as const,
           priority: 0.8,

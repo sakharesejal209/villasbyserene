@@ -23,6 +23,7 @@ export default interface PropertyListItemDTO {
   created_at: string;
   themes: ThemeDTO[];
   banner_image: ImageDTO | null;
+  slug: string;
   carousel_images: ImageDTO[];
   starting_price: number | null;
   vbs_commission: number | null;
