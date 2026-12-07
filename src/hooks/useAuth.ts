@@ -92,10 +92,12 @@ export function useAuth(): UseAuthReturn {
   };
 
   const logout = async () => {
-    // Calls the Next.js API route which clears the cookie on villasbyserene.in
-    await fetch(`/api/auth/logout`, {
-      method: "POST",
-    });
+    // Best-effort server notification (no credentials needed — token is in localStorage)
+    await fetch(`${API_BASE_URL}/auth/logout`, { method: "POST" }).catch(
+      () => {},
+    );
+    // Clear token from localStorage — this is the actual logout
+    localStorage.removeItem("token");
     setUser(null);
   };
 
