@@ -61,9 +61,8 @@ export async function generateMetadata(props: PageProps): Promise<Metadata> {
   const canonicalUrl = `${SITE}/property/${slug}`;
   const title = `${name} | Private Villa in ${area}`;
   const description = price
-    ? `${beds} BHK private pool villa in ${area}, ${state}. Sleeps ${maxGuests}. From ₹${price.toLocaleString("en-IN")}/night. Instant booking on Villas by Serene.`
-    : `${beds} BHK private pool villa in ${area}, ${state}. Sleeps ${maxGuests}. Verified premium listing — book instantly on Villas by Serene.`;
-
+    ? `${name} is a ${beds} BHK private pool villa in ${area}, ${state}. Sleeps ${maxGuests}. Book from ₹${price.toLocaleString("en-IN")}/night on Villas by Serene.`
+    : `${name} is a ${beds} BHK private pool villa in ${area}, ${state}. Sleeps ${maxGuests}. Verified premium listing — book instantly on Villas by Serene.`;
   return {
     title,
     description,
