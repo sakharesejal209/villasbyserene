@@ -2,7 +2,7 @@
 
 import React from "react";
 
-import { Button, Divider, IconButton, Typography } from "@mui/material";
+import { Button, Divider, IconButton, Typography, useTheme } from "@mui/material";
 
 import {
   MdOutlineLocalPhone as Phone,
@@ -26,6 +26,7 @@ import Link from "next/link";
 
 const Footer = () => {
   const router = useRouter();
+  const theme = useTheme();
 
   const handleWhatsAppContact = () => {
     const message =
@@ -85,7 +86,7 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <Typography color="secondary" variant="h6">
+            <Typography color={theme.palette.mode == 'light'? 'secondary' : 'primary'} variant="h6">
               Quick Links
             </Typography>
             <div className="my-3 flex flex-col items-start gap-1">
@@ -126,7 +127,7 @@ const Footer = () => {
 
           {/* Get in Touch */}
           <div className="space-y-4 col-span-2 md:col-span-1">
-            <Typography color="secondary" variant="h6">
+            <Typography color={theme.palette.mode == 'light'? 'secondary' : 'primary'} variant="h6">
               Get in Touch
             </Typography>
             <div className="flex flex-col gap-1.5 my-3">
@@ -150,6 +151,7 @@ const Footer = () => {
 
             <Button
               variant="contained"
+              color={theme.palette.mode == 'light' ? 'primary' : 'secondary'}
               onClick={handleWhatsAppContact}
               className="w-full mt-4"
             >

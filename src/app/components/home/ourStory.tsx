@@ -90,9 +90,7 @@ export const AboutPage = () => {
                   Welcome to
                   <Typography
                     variant="h3"
-                    color={
-                      theme.palette.mode == "light" ? "primary" : "secondary"
-                    }
+                    color={"primary"}
                     className="inline-block! ml-2!"
                   >
                     Villas by Serene
@@ -105,16 +103,10 @@ export const AboutPage = () => {
                 <div className="flex items-center">
                   <MapPin
                     size={18}
-                    color={
-                      theme.palette.mode == "light" ? "primary" : "secondary"
-                    }
+                    color={"primary"}
                     // className="w-5 h-5"
                   />
-                  <Typography
-                    color={
-                      theme.palette.mode == "light" ? "primary" : "secondary"
-                    }
-                  >
+                  <Typography color={"primary"}>
                     Curating serene escapes worldwide
                   </Typography>
                 </div>
@@ -182,7 +174,9 @@ export const AboutPage = () => {
               <Typography variant="h4" className="!mb-3 text-center">
                 Our Story
               </Typography>
-              <div className="w-20 h-1 bg-[#044231] mx-auto rounded-full" />
+              <div
+                className={`${theme.palette.mode == "light" ? "bg-[#044231]" : "bg-[#fecc89]"} w-20 h-1 mx-auto rounded-full`}
+              />
             </div>
             <div className="grid grid-cols-6 gap-4 md:gap-12 items-center mb-4 md:mb-10">
               <div className="col-span-6 md:col-span-4">
@@ -262,9 +256,10 @@ export const AboutPage = () => {
                           borderRadius: "100%",
                           width: "60px",
                           height: "60px",
+                          color: "primary.main",
                         }}
                       >
-                        <value.icon color="secondary" fontSize="large" />
+                        <value.icon fontSize={20} />
                       </Box>
                       <Typography variant="h6" className="!my-3">
                         {value.title}
@@ -316,16 +311,17 @@ export const AboutPage = () => {
           <div className="flex flex-col sm:flex-row gap-4 justify-center">
             <Button
               // size="large"
-              variant="contained"
-              onClick={() => router.push("/stays/all?guests=1")}
+              variant="outlined"
+              color={theme.palette.mode == "light" ? "secondary" : "primary"}
+              // size="large"
+              onClick={() => router.push("/contact")}
             >
               Explore Our Villas
             </Button>
             <Button
-              variant="outlined"
-              color="secondary"
-              // size="large"
-              onClick={() => router.push("/contact")}
+              color={theme.palette.mode == "light" ? "primary" : "secondary"}
+              variant="contained"
+              onClick={() => router.push("/stays/all?guests=1")}
             >
               Get in Touch
             </Button>

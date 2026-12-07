@@ -198,14 +198,18 @@ const BookingWidget: FC<BookingWidgetProps> = ({
   >([]);
   const [blockedLoading, setBlockedLoading] = useState(false);
   const [guestAnchor, setGuestAnchor] = useState<HTMLElement | null>(null);
-  const [couponCode, setCouponCode] = useState("");
-  const [couponInput, setCouponInput] = useState("");
-  const [couponStatus, setCouponStatus] = useState<
-    "idle" | "valid" | "invalid" | "loading"
-  >("idle");
-  const [couponMessage, setCouponMessage] = useState("");
-  const [discountAmount, setDiscountAmount] = useState(0);
-  const [discountPercent, setDiscountPercent] = useState(0);
+  // const [couponCode, setCouponCode] = useState("");
+  // const [couponInput, setCouponInput] = useState("");
+  // const [couponStatus, setCouponStatus] = useState<
+  //   "idle" | "valid" | "invalid" | "loading"
+  // >("idle");
+  // const [couponMessage, setCouponMessage] = useState("");
+  // const [discountAmount, setDiscountAmount] = useState(0);
+  // const [discountPercent, setDiscountPercent] = useState(0);
+  // const [discountType, setDiscountType] = useState<"PERCENT" | "FLAT" | null>(
+  //   null,
+  // );
+
   const { user } = useAuth();
 
   const { control, setValue, getValues, watch } = useForm<FormValues>({
@@ -325,13 +329,16 @@ const BookingWidget: FC<BookingWidgetProps> = ({
       .finally(() => setBlockedLoading(false));
   }, [group?.display_unit?.unit_id, roomCount]);
 
-  useEffect(() => {
-    if (couponStatus === "valid" && quote && discountPercent > 0) {
-      setDiscountAmount(
-        Math.round((quote.stay_charges * discountPercent) / 100),
-      );
-    }
-  }, [quote, couponStatus, discountPercent]);
+  // useEffect(() => {
+  //   if (couponStatus !== "valid" || !quote) return;
+  //   if (discountType === "FLAT") {
+  //     setDiscountAmount((prev) => Math.min(prev, quote.total));
+  //   } else if (discountPercent > 0) {
+  //     setDiscountAmount(
+  //       Math.round((quote.stay_charges * discountPercent) / 100),
+  //     );
+  //   }
+  // }, [quote, couponStatus, discountPercent, discountType]);
 
   // Memoize parsed blocked ranges to avoid re-parsing on every render
   const parsedBlockedRanges = useMemo(
@@ -409,14 +416,15 @@ const BookingWidget: FC<BookingWidgetProps> = ({
   ]);
 
   // Optional: reset coupon if check-in date changes (coupon is date-specific)
-  useEffect(() => {
-    setCouponStatus("idle");
-    setCouponCode("");
-    setCouponInput("");
-    setCouponMessage("");
-    setDiscountAmount(0);
-    setDiscountPercent(0);
-  }, [checkIn]);
+  // useEffect(() => {
+  //   setCouponStatus("idle");
+  //   setCouponCode("");
+  //   setCouponInput("");
+  //   setCouponMessage("");
+  //   setDiscountAmount(0);
+  //   setDiscountPercent(0);
+  //   setDiscountType(null);
+  // }, [checkIn]);
 
   const handleSelectUnit = (idx: number) => {
     setSelectedIdx(idx);
@@ -482,45 +490,57 @@ const BookingWidget: FC<BookingWidgetProps> = ({
       infants,
       rooms: units,
       petCount,
-      couponCode: couponStatus === "valid" ? couponCode : undefined,
+      // couponCode: couponStatus === "valid" ? couponCode : undefined,
     });
     router.push(`/checkout?b=${token}`);
   };
 
-  const handleApplyCoupon = async () => {
-    if (!couponInput.trim() || !checkIn) return;
-    setCouponStatus("loading");
-    try {
-      const res = await bookingService.validateCoupon(
-        couponInput.trim(),
-        checkIn.format("YYYY-MM-DD"),
-        user?.id || "",
-      );
+  // const handleApplyCoupon = async () => {
+  //   if (!couponInput.trim() || !checkIn) return;
+  //   setCouponStatus("loading");
+  //   try {
+  //     const res = await bookingService.validateCoupon(
+  //       couponInput.trim(),
+  //       checkIn.format("YYYY-MM-DD"),
+  //       user?.id || "",
+  //     );
 
-      if (res.valid) {
-        // ← removed `&& quote` check
-        setCouponStatus("valid");
-        setCouponCode(couponInput.trim().toUpperCase());
-        setCouponMessage(res.message);
-        setDiscountPercent(res.discountPercent); // ← new state, see below
-        // Store discountPercent; compute amount from quote when available
-        setDiscountAmount(
-          quote
-            ? Math.round((quote.stay_charges * res.discountPercent) / 100)
-            : 0,
-        );
-      } else {
-        setCouponStatus("invalid");
-        setCouponMessage(res.message);
-        setDiscountAmount(0);
-        setDiscountPercent(0);
-      }
-    } catch {
-      setCouponStatus("invalid");
-      setCouponMessage("Could not validate coupon");
-      setDiscountAmount(0);
-    }
-  };
+  //     if (res.valid) {
+  //       setCouponStatus("valid");
+  //       setCouponCode(couponInput.trim().toUpperCase());
+  //       setCouponMessage(res.message);
+  //       setDiscountType(res.discountType ?? null);
+  //       if (res.discountType === "FLAT") {
+  //         setDiscountPercent(0);
+  //         // cap so total never goes negative
+  //         setDiscountAmount(
+  //           quote
+  //             ? Math.min(res.discountAmount ?? 0, quote.total)
+  //             : (res.discountAmount ?? 0),
+  //         );
+  //       } else {
+  //         setDiscountPercent(res.discountPercent ?? 0);
+  //         setDiscountAmount(
+  //           quote
+  //             ? Math.round(
+  //                 (quote.stay_charges * (res.discountPercent ?? 0)) / 100,
+  //               )
+  //             : 0,
+  //         );
+  //       }
+  //     } else {
+  //       setCouponStatus("invalid");
+  //       setCouponMessage(res.message);
+  //       setDiscountAmount(0);
+  //       setDiscountPercent(0);
+  //       setDiscountType(null);
+  //     }
+  //   } catch {
+  //     setCouponStatus("invalid");
+  //     setCouponMessage("Could not validate coupon");
+  //     setDiscountAmount(0);
+  //   }
+  // };
 
   return (
     <div className="md:p-5">
@@ -959,13 +979,14 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                     </Typography>
                   </Box>
                   {/* Discount row */}
-                  {couponStatus === "valid" && discountAmount > 0 && (
+                  {/* {couponStatus === "valid" && discountAmount > 0 && (
                     <Box
                       sx={{ display: "flex", justifyContent: "space-between" }}
                     >
                       <Typography variant="body2" color="success.main">
-                        Coupon discount (SERENENEW15)
+                        Coupon discount ({couponCode})
                       </Typography>
+
                       <Typography
                         variant="body2"
                         color="success.main"
@@ -974,7 +995,7 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                         -{formatINR(discountAmount)}
                       </Typography>
                     </Box>
-                  )}
+                  )} */}
 
                   {/* Property charges */}
                   {/* {quote.commission_amount > 0 && (
@@ -1029,7 +1050,7 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                   <Divider sx={{ my: 0.25 }} />
 
                   {/* Coupon input */}
-                  <Box sx={{ display: "flex", gap: 1, mt: 0.5 }}>
+                  {/* <Box sx={{ display: "flex", gap: 1, mt: 0.5 }}>
                     <TextField
                       size="small"
                       placeholder="Coupon code"
@@ -1047,7 +1068,8 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                           setCouponStatus("idle");
                           setCouponCode("");
                           setDiscountAmount(0);
-                          setDiscountPercent(0); // ← reset this too
+                          setDiscountPercent(0);
+                          setDiscountType(null);
                         }
                       }}
                       disabled={couponStatus === "valid"}
@@ -1084,7 +1106,7 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                     >
                       {couponMessage}
                     </Typography>
-                  )}
+                  )} */}
 
                   {/* Total = stay + property charges + GST */}
                   <Box
@@ -1102,7 +1124,8 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                       fontWeight={800}
                       color="primary"
                     >
-                      {formatINR(quote.total - discountAmount)}
+                      {/* {formatINR(quote.total - discountAmount)} */}
+                      {formatINR(quote.total)}
                     </Typography>
                   </Box>
                 </>

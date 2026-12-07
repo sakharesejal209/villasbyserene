@@ -6,11 +6,11 @@ import {
 } from "@mui/material";
 
 const commonColors = {
-  secondary: "#fecc89",
-  secondaryLight: "#E5BC88",
-  primary: "#099A73",
-  primaryLight: "#099A73",
-  sand: "#1a1a1a",
+  primary: "#fecc89",
+  primaryLight: "#E5BC88",
+  secondary: "#044231",
+  secondaryLight: "#1d5546",
+  sand: "#2a2a28;",
   white: "#faf9f8",
   black: "#242324",
   textPrimary: "#ffffff",
@@ -170,27 +170,27 @@ let darkTheme: Theme = createTheme({
             boxShadow: "none",
           },
         },
-        contained: {
-          color: "#fff",
-          "&:hover": {
-            backgroundColor: "#07785a",
-            boxShadow: "none",
-          },
-          "&:active": {
-            boxShadow: "none",
-            backgroundColor: "#066048",
-          },
-        },
-        text: {
-          "&:hover": {
-            backgroundColor: commonColors.textBtnHover,
-            boxShadow: "none",
-          },
-          "&:active": {
-            boxShadow: "none",
-            backgroundColor: commonColors.textBtnFocus,
-          },
-        },
+        // contained: {
+        //   // color: "#fff",
+        //   "&:hover": {
+        //     backgroundColor: "#FAD098",
+        //     boxShadow: "none",
+        //   },
+        //   "&:active": {
+        //     boxShadow: "none",
+        //     backgroundColor: "#F8B763",
+        //   },
+        // },
+        // text: {
+        //   "&:hover": {
+        //     backgroundColor: "#FAD098",
+        //     boxShadow: "none",
+        //   },
+        //   "&:active": {
+        //     boxShadow: "none",
+        //     backgroundColor: "#F8B763",
+        //   },
+        // },
       },
     },
     MuiCard: {

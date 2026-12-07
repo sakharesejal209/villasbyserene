@@ -201,7 +201,10 @@ export default function HeroSection({
                     fontWeight: 600,
                     letterSpacing: "0.2em",
                     textTransform: "uppercase",
-                    color: "secondary.main",
+                    color:
+                      theme.palette.mode == "light"
+                        ? "secondary.main"
+                        : "primary.main",
                   }}
                 >
                   Handpicked villas ·{" "}

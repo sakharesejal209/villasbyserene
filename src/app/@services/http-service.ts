@@ -44,6 +44,15 @@ function httpService<T = any>() {
         .put<T>(url, data, config)
         .then((res: AxiosResponse<T>) => res.data),
 
+    patch: (
+      url: string,
+      data?: unknown,
+      config?: AxiosRequestConfig,
+    ): Promise<T> =>
+      axiosInstance
+        .patch<T>(url, data, config)
+        .then((res: AxiosResponse<T>) => res.data),
+
     delete: (url: string, config?: AxiosRequestConfig): Promise<T> =>
       axiosInstance
         .delete<T>(url, config)

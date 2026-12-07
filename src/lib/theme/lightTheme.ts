@@ -153,28 +153,28 @@ let lightTheme: Theme = createTheme({
             boxShadow: "none",
           },
         },
-        contained: {
-          "&:hover": {
-            backgroundColor: "##BE996F",
-            // backgroundColor: "#066048",
-            boxShadow: "none",
-          },
-          "&:active": {
-            boxShadow: "none",
-            backgroundColor: "##DBC6AE",
-            // backgroundColor: "#07785a",
-          },
-        },
-        text: {
-          "&:hover": {
-            backgroundColor: commonColors.textBtnHover,
-            boxShadow: "none",
-          },
-          "&:active": {
-            boxShadow: "none",
-            backgroundColor: commonColors.textBtnFocus,
-          },
-        },
+        // contained: {
+        //   "&:hover": {
+        //     backgroundColor: "##BE996F",
+        //     // backgroundColor: "#066048",
+        //     boxShadow: "none",
+        //   },
+        //   "&:active": {
+        //     boxShadow: "none",
+        //     backgroundColor: "##DBC6AE",
+        //     // backgroundColor: "#07785a",
+        //   },
+        // },
+        // text: {
+        //   "&:hover": {
+        //     backgroundColor: commonColors.textBtnHover,
+        //     boxShadow: "none",
+        //   },
+        //   "&:active": {
+        //     boxShadow: "none",
+        //     backgroundColor: commonColors.textBtnFocus,
+        //   },
+        // },
       },
     },
     MuiCard: {

@@ -534,11 +534,11 @@ const Navbar = () => {
               {!authLoading &&
                 (user ? (
                   // <NavLink>
-                    // <button className="flex items-center gap-1">
-                      <AuthAvatar size={32} />
-                    // </button>
-                  // {/* </NavLink> */}
+                  // <button className="flex items-center gap-1">
+                  <AuthAvatar size={32} />
                 ) : (
+                  // </button>
+                  // {/* </NavLink> */}
                   <button
                     className="nav-auth-btn"
                     onClick={() =>
@@ -572,7 +572,7 @@ const Navbar = () => {
             className="flex md:hidden! items-center justify-between"
             style={{
               ...pillStyle,
-              padding: '10px 24px',
+              padding: "10px 24px",
               pointerEvents: "auto",
               position: "relative",
             }}
@@ -649,6 +649,8 @@ const Navbar = () => {
           <MenuItem onClick={handleCloseNavMenu}>
             <Link
               href="https://www.instagram.com/villasbyserene/"
+              target="_blank"
+              rel="noopener noreferrer"
               style={{ textDecoration: "none", color: "inherit" }}
             >
               <Typography className="flex items-center gap-1">

@@ -49,6 +49,7 @@ const navItems = [
   { label: "iCal Sync", path: "/admin/ical" },
   { label: "Properties", path: "/admin/properties" },
   { label: "Quotation", path: "/admin/quotation" },
+  { label: "Coupons", path: "/admin/coupons" },
 ];
 
 export default function AdminLayout({
