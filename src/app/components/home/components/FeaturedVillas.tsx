@@ -4,7 +4,14 @@
 "use client";
 
 import { useCallback } from "react";
-import { Box, Button, Chip, Typography, useTheme } from "@mui/material";
+import {
+  Box,
+  Button,
+  Chip,
+  IconButton,
+  Typography,
+  useTheme,
+} from "@mui/material";
 
 import {
   IoBedOutline as BedIcon,
@@ -21,6 +28,8 @@ import { formatINR } from "@/app/components/property/BookingWidget";
 import Carousel from "@/application/carousel";
 import { SwiperSlide } from "swiper/react";
 import Link from "next/link";
+import { BiChevronRightCircle } from "react-icons/bi";
+import { FiArrowRight } from "react-icons/fi";
 
 export const FeaturedVillas = () => {
   const router = useRouter();
@@ -100,6 +109,7 @@ export const FeaturedVillas = () => {
           arrowPosition="outside"
         >
           {featured.map((property, idx) => {
+            const slug = toPropertySlug(property.name, property.property_id);
             const bannerImg =
               property.banner_image?.image_url ??
               property.carousel_images?.[0]?.image_url ??
@@ -111,22 +121,24 @@ export const FeaturedVillas = () => {
 
             return (
               <SwiperSlide key={property.property_id}>
-                <Box>
-                  <motion.div
-                    key={property.property_id}
-                    initial={{ opacity: 0, y: 15 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: false, margin: "-60px" }}
-                    transition={{
-                      duration: 1.5,
-                      ease: [0.22, 1, 0.36, 1],
-                      delay: idx * 0.03,
-                    }}
-                    whileHover={{ y: -6 }}
-                    style={{ cursor: "pointer" }}
-                    onClick={() =>
-                      handleNavigate(property.name, property.property_id)
-                    }
+                <motion.div
+                  initial={{ opacity: 0, y: 15 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: false, margin: "-60px" }}
+                  transition={{
+                    duration: 0.75,
+                    ease: [0.22, 1, 0.36, 1],
+                    // delay: idx * 0.03,
+                  }}
+                  whileHover={{ y: -6 }}
+                >
+                  {/* Single Link wrapping the whole card — gives Google the villa name as anchor context */}
+                  <Link
+                    href={`/property/${slug}`}
+                    prefetch={false}
+                    aria-label={property.name}
+                    style={{ textDecoration: "none", display: "block" }}
+                    className="group"
                   >
                     <Box
                       sx={{
@@ -137,6 +149,7 @@ export const FeaturedVillas = () => {
                         bgcolor: "background.paper",
                         transition: "box-shadow 0.25s",
                         background: theme.palette.background.default,
+                        cursor: "pointer",
                         "&:hover": {
                           boxShadow: isDark
                             ? "0 12px 40px rgba(0,0,0,0.5)"
@@ -163,7 +176,7 @@ export const FeaturedVillas = () => {
                             fill
                             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                             style={{ objectFit: "cover" }}
-                            className="transition-transform duration-500 group-hover:scale-105"
+                            className="transition-transform duration-750 group-hover:scale-102"
                           />
                         ) : (
                           <Box
@@ -183,7 +196,6 @@ export const FeaturedVillas = () => {
                           </Box>
                         )}
 
-                        {/* Direct booking badge */}
                         {property.booking_type === "DIRECT" && (
                           <Box
                             sx={{
@@ -226,13 +238,17 @@ export const FeaturedVillas = () => {
                           {property.city}, {property.state}
                         </Typography>
 
-                        {/* Chips */}
                         <Box
                           sx={{ display: "flex", gap: 0.75, flexWrap: "wrap" }}
                         >
                           {!!property.max_capacity && (
                             <Chip
-                              icon={<PeopleIcon fontSize={10} color="text.primary" />}
+                              icon={
+                                <PeopleIcon
+                                  fontSize={10}
+                                  color="text.primary"
+                                />
+                              }
                               label={`${property.max_capacity} guests`}
                               size="small"
                               sx={{ fontSize: 11, height: 22 }}
@@ -240,7 +256,9 @@ export const FeaturedVillas = () => {
                           )}
                           {!!property.bedroom_count && (
                             <Chip
-                              icon={<BedIcon fontSize={10} color="text.primary" />}
+                              icon={
+                                <BedIcon fontSize={10} color="text.primary" />
+                              }
                               label={`${property.bedroom_count} BHK`}
                               size="small"
                               sx={{ fontSize: 11, height: 22 }}
@@ -248,11 +266,9 @@ export const FeaturedVillas = () => {
                           )}
                         </Box>
 
-                        {/* Price + CTA */}
                         <Box
                           sx={{
                             display: "flex",
-                            flexDirection: "column",
                             alignItems: "center",
                             justifyContent: "space-between",
                             mt: "auto",
@@ -263,7 +279,7 @@ export const FeaturedVillas = () => {
                         >
                           <Box sx={{ width: "100%" }}>
                             {weekdayPrice && (
-                              <div className="">
+                              <div>
                                 <Typography
                                   variant="body2"
                                   color="text.secondary"
@@ -290,33 +306,38 @@ export const FeaturedVillas = () => {
                               </div>
                             )}
                           </Box>
-                          <Link
-                            href={`/property/${toPropertySlug(property.name, property.property_id)}`}
-                            prefetch={false}
+                          <IconButton>
+                            <FiArrowRight />
+                          </IconButton>
+
+                          {/* Visually a button, but navigation is handled by the outer Link */}
+                          {/* <Box
+                            component="span"
+                            sx={{
+                              display: "inline-flex",
+                              alignItems: "center",
+                              justifyContent: "center",
+                              // width: "100%",
+                              mt: "4px",
+                              px: 2,
+                              py: "6px",
+                              borderRadius: 1,
+                              bgcolor: "primary.main",
+                              color: "primary.contrastText",
+                              fontSize: 13,
+                              fontWeight: 600,
+                              letterSpacing: 0.3,
+                            }}
                           >
-                            {/* existing card */}
-                            <Button
-                              variant="contained"
-                              size="small"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleNavigate(
-                                  property.name,
-                                  property.property_id,
-                                );
-                              }}
-                              sx={{ width: "100%", mt: "4px" }}
-                            >
-                              {property.booking_type === "DIRECT"
-                                ? "Book Now"
-                                : "Enquire"}
-                            </Button>
-                          </Link>
+                            {property.booking_type === "DIRECT"
+                              ? "Book Now"
+                              : "Enquire"}
+                          </Box> */}
                         </Box>
                       </Box>
                     </Box>
-                  </motion.div>
-                </Box>
+                  </Link>
+                </motion.div>
               </SwiperSlide>
             );
           })}
