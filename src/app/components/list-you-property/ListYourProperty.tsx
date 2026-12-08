@@ -6,10 +6,7 @@ import {
   IoSettingsOutline as Settings,
   IoCameraOutline as Camera,
   IoTrendingUpOutline as TrendingUp,
-  IoArrowForwardOutline as ArrowRight,
-  IoCheckmarkCircleOutline as CheckCircle,
   IoAddOutline as PlusIcon,
-  IoChatbubbleOutline as ChatIcon,
   IoGlobeOutline as GlobeIcon,
   IoPersonOutline as PersonIcon,
   IoClipboardOutline as ClipboardIcon,
@@ -19,10 +16,7 @@ import {
 } from "react-icons/io5";
 
 import { PiTargetLight as Target } from "react-icons/pi";
-import {
-  MdOutlinePhone as Phone,
-  MdOutlineGroups as Users,
-} from "react-icons/md";
+import { MdOutlineGroups as Users } from "react-icons/md";
 
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "motion/react";
@@ -453,10 +447,9 @@ const ListYourProperty = () => {
 
   const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
   const theme = useTheme();
-  const router = useRouter();
-  const contactNumber = process.env.NEXT_PUBLIC_PHONE_NUMBER;
+  const mode = theme.palette.mode;
 
-  const isDark = theme.palette.mode === "dark";
+  const isDark = mode === "dark";
   const emerald = theme.palette.primary.main;
   const gold = theme.palette.secondary?.main ?? "#FECC89";
   const bronze = "#CBAD8A";
@@ -509,18 +502,33 @@ const ListYourProperty = () => {
             <Typography
               variant="overline"
               sx={{
-                color: gold,
                 letterSpacing: "0.18em",
                 opacity: 0.75,
                 mb: 2,
                 display: "block",
+                color:
+                  mode == "light"
+                    ? theme.palette.secondary.main
+                    : theme.palette.primary.main,
               }}
             >
               For Villa Owners
             </Typography>
             <Typography variant="h3" className="mb-2!">
               Your villa deserves to{" "}
-              <em style={{ color: gold, fontStyle: "italic" }}>earn.</em>
+              <Typography
+                variant="h3"
+                sx={{
+                  color:
+                    mode == "light"
+                      ? theme.palette.secondary.main
+                      : theme.palette.primary.main,
+                  fontStyle: "italic",
+                  display: "inline-flex",
+                }}
+              >
+                earn.
+              </Typography>
             </Typography>
           </motion.div>
 
@@ -548,14 +556,18 @@ const ListYourProperty = () => {
               target="_blank"
               rel="noopener noreferrer"
             >
-              <Button variant="contained" size="large">
+              <Button
+                color={mode == "light" ? "secondary" : "primary"}
+                variant="contained"
+                size="large"
+              >
                 WhatsApp Us
               </Button>
             </a>
             <Button
               variant="outlined"
               size="large"
-              color="secondary"
+              color={mode == "light" ? "secondary" : "primary"}
               onClick={() =>
                 document
                   .getElementById("how")
@@ -725,8 +737,9 @@ const ListYourProperty = () => {
                     }}
                   >
                     <Typography
+                      variant="h5"
                       sx={{
-                        fontSize: { xs: 28, sm: 40 },
+                        // fontSize: { xs: 28, sm: 40 },
                         fontWeight: 300,
                         lineHeight: 1,
                         mb: 2,
@@ -739,16 +752,17 @@ const ListYourProperty = () => {
                     <Typography
                       variant="subtitle2"
                       fontWeight={700}
-                      sx={{ mb: 1, color: active ? marble : "text.primary" }}
+                      sx={{
+                        mb: 1,
+                        color: active ? "primary.contrastText" : "text.primary",
+                      }}
                     >
                       {step.title}
                     </Typography>
                     <Typography
                       variant="caption"
                       sx={{
-                        color: active
-                          ? "rgba(238,234,232,0.75)"
-                          : "text.secondary",
+                        color: active ? "primary.contrastText" : "text.primary",
                         lineHeight: 1.6,
                         display: "block",
                       }}
@@ -790,14 +804,14 @@ const ListYourProperty = () => {
                   >
                     Our Services
                   </Typography>
-                  <Typography variant="h4" sx={{ color: marble }}>
+                  <Typography variant="h4" sx={{ color: "primary.contrastText" }}>
                     Everything. <br />{" "}
                     <em style={{ fontStyle: "italic", color: gold }}>
                       Handled.
                     </em>
                   </Typography>
                 </Box>
-                <Typography sx={{ color: "rgba(238,234,232,0.6)" }}>
+                <Typography sx={{ color: "primary.contrastText" }}>
                   You stay completely hands-off. We manage every part of your
                   property&apos;s rental operation. From the first Instagram
                   impression to the final payout.
@@ -815,17 +829,14 @@ const ListYourProperty = () => {
                 {services.map((service, i) => {
                   const Icon = service.icon;
                   return (
-                    <Box
+                    <Card
                       key={i}
                       sx={{
-                        bgcolor: "rgba(255,255,255,0.04)",
-                        border: "1px solid rgba(254,204,137,0.08)",
+                        border: mode == 'dark' ? '1px solid rgba(4, 66, 49, 0.6)' : '1px solid rgba(254,204,137, 0.6)',
+                        bgcolor: 'transparent',
                         p: { xs: 2.5, md: 3.5 },
                         transition: "all 0.3s ease",
-                        "&:hover": {
-                          bgcolor: "rgba(254,204,137,0.06)",
-                          borderColor: "rgba(254,204,137,0.2)",
-                        },
+                        
                       }}
                     >
                       <Icon
@@ -843,14 +854,14 @@ const ListYourProperty = () => {
                       <Typography
                         variant="caption"
                         sx={{
-                          color: "rgba(238,234,232,0.5)",
+                          color: "primary.contrastText",
                           lineHeight: 1.6,
                           display: "block",
                         }}
                       >
                         {service.description}
                       </Typography>
-                    </Box>
+                    </Card>
                   );
                 })}
               </Box>
@@ -917,7 +928,7 @@ const ListYourProperty = () => {
                           variant="body2"
                           sx={{
                             color: active
-                              ? "rgba(238,234,232,0.8)"
+                              ? "primary.contrastText"
                               : "text.primary",
                             mb: 0.5,
                           }}
@@ -928,7 +939,7 @@ const ListYourProperty = () => {
                           variant="caption"
                           sx={{
                             color: active
-                              ? "rgba(238,234,232,0.6)"
+                              ? "primary.contrastText"
                               : "text.secondary",
                           }}
                         >
@@ -1049,7 +1060,7 @@ const ListYourProperty = () => {
       {/* ════════════════ REVENUE MODEL ════════════════ */}
       <Box
         sx={{
-          bgcolor: theme.palette.mode === "dark" ? "#1a1a1a" : "#2a2a28",
+          bgcolor: mode === "dark" ? "#1a1a1a" : "#2a2a28",
           py: { xs: 7, md: 10 },
         }}
         id="revenue"
@@ -1070,7 +1081,7 @@ const ListYourProperty = () => {
               </Typography>
               <Typography variant="h4" sx={{ color: marble, mb: 2 }}>
                 What lands in <br /> your account.{" "}
-                <em style={{ fontStyle: "italic", color: gold }}>
+                <em style={{ fontStyle: "italic", color: mode == 'light' ? 'secondary.main' : 'primary.main' }}>
                   Every month.
                 </em>
               </Typography>
@@ -1083,8 +1094,7 @@ const ListYourProperty = () => {
             <Paper
               elevation={0}
               sx={{
-                bgcolor: emerald,
-
+                bgcolor: mode == 'light' ? 'primary.main' : 'secondary.main',
                 borderTop: `3px solid ${gold}`,
                 p: { xs: 3.5, md: 6.5 },
                 mb: 5,
@@ -1109,7 +1119,7 @@ const ListYourProperty = () => {
                 variant="h1"
                 sx={{
                   fontWeight: 300,
-                  color: gold,
+                  color: mode == 'light' ? 'secondary.main' : 'primary.main',
                   lineHeight: 1,
                   mb: 2,
                   fontSize: { xs: 26, sm: 36, md: "auto" },
@@ -1126,22 +1136,22 @@ const ListYourProperty = () => {
                   mb: 3.5,
                 }}
               >
-                After all property overheads. Based on 6–8 booked nights/month
-                at ₹18K–₹22K/night with 12 guests.
+                After all property overheads. Based on 6-8 booked nights/month
+                at ₹18K-₹22K/night with 12 guests.
               </Typography>
               <Box sx={{ display: "flex", gap: 1.25, flexWrap: "wrap" }}>
                 {(Object.keys(revenueScenarios) as RevenueKey[]).map((key) => {
                   const active = revScenario === key;
                   return (
-                    <Card
+                    <Button
                       key={key}
                       component="button"
                       onClick={() => setRevScenario(key)}
                       sx={{
-                        bgcolor: active ? gold : "rgba(255,255,255,0.06)",
+                        bgcolor: active ? "#fecc89" : "rgba(255,255,255,0.06)",
                         border: "1px solid",
                         borderColor: active ? gold : "rgba(238,234,232,0.15)",
-                        color: active ? emerald : "rgba(238,234,232,0.55)",
+                        color: active ? '#044231' : "rgba(238,234,232,0.55)",
                         px: 2.75,
                         py: 1.25,
                         fontSize: 12,
@@ -1153,7 +1163,7 @@ const ListYourProperty = () => {
                       }}
                     >
                       {revenueScenarios[key].label}
-                    </Card>
+                    </Button>
                   );
                 })}
               </Box>
