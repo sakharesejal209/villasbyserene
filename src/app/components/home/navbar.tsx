@@ -600,7 +600,7 @@ const Navbar = () => {
               }}
             >
               <Image
-                className="w-32 transition-opacity"
+                className="w-30 transition-opacity"
                 alt="VillasBySerene"
                 src={isLight ? logoLight : logoDark}
               />

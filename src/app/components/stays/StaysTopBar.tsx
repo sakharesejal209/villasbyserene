@@ -178,6 +178,7 @@ const StaysTopBar: FC<StaysTopBarProps> = ({
               py: 0.875,
               flexShrink: 0,
               cursor: "pointer",
+              width: '100%',
               "&:hover": { opacity: 0.75 },
               transition: "all 0.2s ease",
             }}
