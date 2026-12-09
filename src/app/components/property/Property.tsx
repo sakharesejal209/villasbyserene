@@ -1489,7 +1489,7 @@ const Property: FC<PropertyPropType> = ({
       label: `${propertyDetails.bedroom_count} Bedroom${propertyDetails.bedroom_count === 1 ? "" : "s"}`,
     },
     ...(propertyDetails.meals_available
-      ? [{ icon: <MealsIcon color="text.primary" />, label: "Meals Included" }]
+      ? [{ icon: <MealsIcon color="text.primary" />, label: "Meals Available" }]
       : []),
   ];
 
