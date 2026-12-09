@@ -1,51 +1,40 @@
 import { StaticImageData } from "next/image";
-import Home from "../../../public/assets/themes/home.png";
-import HomeDark from "../../../public/assets/themes/villa-dark.png";
-import LuxuryStay from "../../../public/assets/themes/villa.png";
-import LuxuryStayDark from "../../../public/assets/themes/villa-dark.png";
-import PetFriendly from "../../../public/assets/themes/pet-friendly.png";
-import PetFriendlyDark from "../../../public/assets/themes/pet-friendly-dark.png";
-import CoupleFriendly from "../../../public/assets/themes/friendship.png";
-import CoupleFriendlyDark from "../../../public/assets/themes/friendship-dark.png";
-import EcoRetreats from "../../../public/assets/themes/ecoRetreats.png";
-import EcoRetreatsDark from "../../../public/assets/themes/ecoRetreats-dark.png";
+import Home from "../../../public/assets/themes/entire-home.webp";
+import LuxuryStay from "../../../public/assets/themes/luxury-escape.webp";
+import PetFriendly from "../../../public/assets/themes/pet-friendly.webp";
+import CoupleFriendly from "../../../public/assets/themes/couple-friendly.webp";
+import EcoRetreats from "../../../public/assets/themes/eco-retreat.webp";
 
 const propertyThemeMap: Record<
   string,
   {
-    lightImg: StaticImageData;
-    darkImg: StaticImageData;
+    coverImg: StaticImageData;
     label: string;
     subLabel: string;
   }
 > = {
   entireHome: {
-    lightImg: Home,
-    darkImg: HomeDark,
+    coverImg: Home,
     label: "Entire Home",
     subLabel: "Yours alone",
   },
   petFriendly: {
-    lightImg: PetFriendly,
-    darkImg: PetFriendlyDark,
+    coverImg: PetFriendly,
     label: "Pet Friendly",
     subLabel: "Bring the dog",
   },
   luxuryStay: {
-    lightImg: LuxuryStay,
-    darkImg: LuxuryStayDark,
+    coverImg: LuxuryStay,
     label: "Luxury Escape",
     subLabel: "The very best",
   },
   coupleFriendly: {
-    lightImg: CoupleFriendly,
-    darkImg: CoupleFriendlyDark,
+    coverImg: CoupleFriendly,
     label: "Couple Friendly",
     subLabel: "Just the two",
   },
   ecoRetreat: {
-    lightImg: EcoRetreats,
-    darkImg: EcoRetreatsDark,
+    coverImg: EcoRetreats,
     label: "Eco Retreat",
     subLabel: "Off the grid",
   },

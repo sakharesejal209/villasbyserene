@@ -3,6 +3,7 @@
 import {
   Box,
   Button,
+  Card,
   Chip,
   IconButton,
   Typography,
@@ -113,15 +114,12 @@ export const FeaturedVillas = () => {
                     style={{ textDecoration: "none", display: "block" }}
                     className="group"
                   >
-                    <Box
+                    <Card
                       sx={{
                         borderRadius: "15px",
-                        border: "1px solid",
-                        borderColor: "divider",
+
                         overflow: "hidden",
-                        bgcolor: "background.paper",
                         transition: "box-shadow 0.25s",
-                        background: theme.palette.background.default,
                         cursor: "pointer",
                         "&:hover": {
                           boxShadow: isDark
@@ -131,6 +129,7 @@ export const FeaturedVillas = () => {
                         height: "100%",
                         display: "flex",
                         flexDirection: "column",
+                        marginY: 1
                       }}
                     >
                       {/* Image */}
@@ -308,7 +307,7 @@ export const FeaturedVillas = () => {
                           </Box> */}
                         </Box>
                       </Box>
-                    </Box>
+                    </Card>
                   </Link>
                 </motion.div>
               </SwiperSlide>

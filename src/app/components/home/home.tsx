@@ -106,13 +106,13 @@ const Home = () => {
       {/* 4. Browse by Theme */}
       <ThemeSection onThemeSelect={handleThemeSelection} />
 
-      {/* 3. Top Locations */}
-      <TopLocations />
+      {/* 5. Testimonials — peer validation before brand claims */}
+      <TestimonialsSection />
 
       <PartnerBand />
 
-      {/* 5. Testimonials — peer validation before brand claims */}
-      <TestimonialsSection />
+      {/* 3. Top Locations */}
+      <TopLocations />
 
       {/* 6. Why VBS — trust cards (now with Instant Confirmation) */}
       <TrustSection />

@@ -10,7 +10,6 @@ import {
 } from "react-icons/io5";
 import { AiOutlineClockCircle as Clock } from "react-icons/ai";
 
-import { motion, useInView } from "motion/react";
 import { FadeInSection } from "../home";
 import candyCane from "../../../../../public/assets/candy-cane-strip.png";
 import Image from "next/image";
@@ -61,7 +60,7 @@ const TrustCard = ({
         sx={{
           textAlign: "center",
           p: { xs: 2.5, md: 3.5 },
-          bgcolor: "background.paper",
+          // bgcolor: "background.paper",
           height: "100%",
           transition: "box-shadow 0.25s, transform 0.25s",
           "&:hover": {
@@ -83,9 +82,7 @@ const TrustCard = ({
             mx: "auto",
             mb: 2,
             fontSize: 24,
-            bgcolor: isDark
-              ? alpha(theme.palette.secondary.main, 0.1)
-              : alpha(theme.palette.primary.main, 0.09),
+            bgcolor: alpha(theme.palette.primary.main, 0.1)
           }}
         >
           <Icon />

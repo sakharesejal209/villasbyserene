@@ -181,9 +181,9 @@ let lightTheme: Theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 15,
-          border: `1px solid ${commonColors.border}`,
-          boxShadow: "none",
-          background: '#fff'
+          // border: `1px solid ${commonColors.border}`,
+          // boxShadow: "none",
+          background: "#FAF8F5",
         },
       },
     },

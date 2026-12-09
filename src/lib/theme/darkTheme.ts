@@ -197,9 +197,9 @@ let darkTheme: Theme = createTheme({
       styleOverrides: {
         root: {
           borderRadius: 15,
-          border: `1px solid ${commonColors.border}`,
-          boxShadow: "none",
-          // background: '#FFF8E7'
+          // border: `1px solid ${commonColors.border}`,
+          // boxShadow: "none",
+          background: '#3A3A3B'
         },
       },
     },
