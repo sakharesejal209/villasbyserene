@@ -18,6 +18,7 @@ import {
 
 import { useRouter } from "next/navigation";
 import dayjs from "dayjs";
+import { httpService } from "@/app/@services";
 
 // ── Types ─────────────────────────────────────────────────────────
 
@@ -41,17 +42,12 @@ const BookingConfirmed: FC<{ bookingId: string }> = ({ bookingId }) => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const API_BASE_URL =
-    process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:3000";
-
   useEffect(() => {
     const fetchBooking = async () => {
       try {
-        const res = await fetch(`${API_BASE_URL}/booking/${bookingId}`, {
-          credentials: "include",
-        });
-        if (!res.ok) throw new Error("Booking not found");
-        const data = await res.json();
+        const data = await httpService<BookingDetails>().get(
+          `/booking/${bookingId}`,
+        );
         setBooking(data);
       } catch {
         setError("Could not load booking details.");
