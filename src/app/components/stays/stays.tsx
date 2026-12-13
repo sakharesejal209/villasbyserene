@@ -30,6 +30,7 @@ import {
 } from "@/app/@types";
 import Link from "next/link";
 import amenityIconMap from "@/lib/amenity-icon-config/amenityIconConfig";
+import VillaTagBadges from "@/lib/villa-tag-config/villaTagConfig";
 
 type StaysPropType = {
   propertiesData: PropertyListItemDTO[];
@@ -116,7 +117,7 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                   sx={{
                     display: "grid",
                     gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
-                    gap: 2,
+                    gap: {xs: 0, md: 2},
                     // flexDirection: "column",
                     border: "1px solid",
                     borderColor: "divider",
@@ -183,12 +184,15 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                   {/* Content */}
                   <Box
                     sx={{
-                      p: 2.5,
+                      p: { xs: 1, md: 2.5 },
                       display: "flex",
                       flexDirection: "column",
                       flex: 1,
+                      position: "relative",
                     }}
                   >
+                    <VillaTagBadges slug={item.slug} />
+
                     <Typography variant="h5" sx={{ mb: 0.25, lineHeight: 1.3 }}>
                       {item.name}
                     </Typography>
