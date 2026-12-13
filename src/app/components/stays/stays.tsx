@@ -29,6 +29,7 @@ import {
   PropertyListItemDTO,
 } from "@/app/@types";
 import Link from "next/link";
+import amenityIconMap from "@/lib/amenity-icon-config/amenityIconConfig";
 
 type StaysPropType = {
   propertiesData: PropertyListItemDTO[];
@@ -70,7 +71,7 @@ const Stays = ({ propertiesData }: StaysPropType) => {
         <Box
           sx={{
             display: "grid",
-            gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr 1fr" },
+            gridTemplateColumns: { xs: "1fr", sm: "1fr" },
             gap: 2,
           }}
         >
@@ -81,6 +82,20 @@ const Stays = ({ propertiesData }: StaysPropType) => {
               checkIn,
             );
             const url = buildUrl(item);
+            const mappedAmenities = [...(item.amenities ?? [])]
+              .sort((a, b) => a.display_order - b.display_order)
+              .filter((a) => amenityIconMap[a.amenity_id]);
+
+            const totalAmenities = (item.amenities ?? []).length;
+            const shownAmenities = mappedAmenities.slice(0, 5);
+            const extraOnDesktop = Math.max(
+              0,
+              totalAmenities - Math.min(5, mappedAmenities.length),
+            );
+            const extraOnMobile = Math.max(
+              0,
+              totalAmenities - Math.min(4, mappedAmenities.length),
+            );
 
             return (
               <Link
@@ -95,11 +110,14 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                 }}
               >
                 <Card
-                  elevation={0}
-                  className="group"
+                  // elevation={0}
+                  className="group transition-transform! duration-300! hover:scale-101"
+                  // className="group"
                   sx={{
-                    display: "flex",
-                    flexDirection: "column",
+                    display: "grid",
+                    gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+                    gap: 2,
+                    // flexDirection: "column",
                     border: "1px solid",
                     borderColor: "divider",
                     overflow: "hidden",
@@ -135,7 +153,7 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                                 src={e?.image_url ?? ""}
                                 alt={e?.image_alt ?? item.name}
                                 fill
-                                className="transition-transform! duration-300! group-hover:scale-105"
+                                // className="transition-transform! duration-300! group-hover:scale-105"
                                 style={{
                                   objectFit:
                                     fits[`${item.property_id}-${idx}`] ??
@@ -175,8 +193,8 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                       {item.name}
                     </Typography>
                     <Typography
-                      variant="body1"
-                      color="text.secondary"
+                      // variant="body1"
+                      // color="text.secondary"
                       sx={{ mb: 1.5 }}
                     >
                       {item.area}, {item.state}
@@ -188,20 +206,17 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                       >
                         <PeopleIcon
                           fontSize={18}
-                          color={theme.palette.text.secondary}
+                          // color={theme.palette.text.secondary}
                         />
-                        <Typography variant="body2" color="text.secondary">
-                          {item.max_capacity} guests
-                        </Typography>
+                        <Typography>Upto {item.max_capacity} guests</Typography>
                       </Box>
+                      <Typography>|</Typography>
+
                       <Box
                         sx={{ display: "flex", alignItems: "center", gap: 0.5 }}
                       >
-                        <BedIcon
-                          fontSize={18}
-                          color={theme.palette.text.secondary}
-                        />
-                        <Typography variant="body2" color="text.secondary">
+                        <BedIcon fontSize={18} />
+                        <Typography>
                           {item.bedroom_count} bedroom
                           {item.bedroom_count === 1 ? "" : "s"}
                         </Typography>
@@ -233,6 +248,93 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                               sx={{ fontSize: 11, height: 22, borderRadius: 1 }}
                             />
                           ))}
+                      </Box>
+                    )}
+
+                    <Divider sx={{ mb: 0 }} />
+
+                    {!!shownAmenities.length && (
+                      <Box
+                        sx={{
+                          display: "flex",
+                          alignItems: "center",
+                          gap: { xs: 1, sm: 1.5 },
+                          my: "auto",
+                          mb: 1.5,
+                        }}
+                      >
+                        {shownAmenities.map((amenity, index) => {
+                          const Icon = amenityIconMap[amenity.amenity_id];
+                          return (
+                            <Box
+                              key={amenity.amenity_id}
+                              sx={{
+                                // 5th item is hidden on phones, so 4 fit without squeezing
+                                display: {
+                                  xs: index === 4 ? "none" : "flex",
+                                  sm: "flex",
+                                },
+                                flexDirection: "column",
+                                alignItems: "center",
+                                gap: 0.5,
+                                marginTop: 2,
+                                flex: "1 1 0",
+                                minWidth: 0,
+                                maxWidth: { xs: 64, sm: 80 },
+                              }}
+                            >
+                              <Box
+                                sx={{
+                                  fontSize: { xs: 20, sm: 24 },
+                                  lineHeight: 0,
+                                }}
+                              >
+                                <Icon size="1em" />
+                              </Box>
+                              <Typography
+                                variant="caption"
+                                sx={{
+                                  textAlign: "center",
+                                  wordBreak: "break-word",
+                                  display: "-webkit-box",
+                                  WebkitLineClamp: 2,
+                                  WebkitBoxOrient: "vertical",
+                                  overflow: "hidden",
+                                }}
+                              >
+                                {amenity.name}
+                              </Typography>
+                            </Box>
+                          );
+                        })}
+
+                        {/* Mobile count (4 shown) */}
+                        {extraOnMobile > 0 && (
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              display: { xs: "flex", sm: "none" },
+                              alignItems: "center",
+                              // height: 20,
+                              // whiteSpace: "nowrap",
+                            }}
+                          >
+                            +{extraOnMobile} more
+                          </Typography>
+                        )}
+
+                        {/* Desktop count (5 shown) */}
+                        {extraOnDesktop > 0 && (
+                          <Typography
+                            variant="caption"
+                            sx={{
+                              display: { xs: "none", sm: "flex" },
+                              alignItems: "center",
+                            }}
+                          >
+                            +{extraOnDesktop} more
+                          </Typography>
+                        )}
                       </Box>
                     )}
 

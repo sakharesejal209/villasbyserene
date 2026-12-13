@@ -282,8 +282,17 @@ const BookingPage: FC = () => {
         currency: "INR",
       });
 
+      const razorpayKey = process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID;
+      if (!razorpayKey) {
+        setPayError(
+          "Payment is temporarily unavailable. Please contact support.",
+        );
+        setPaying(false);
+        return;
+      }
+
       openCheckout({
-        key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID ?? "",
+        key: razorpayKey,
         amount: booking.amount,
         currency: booking.currency,
         order_id: booking.orderId,
