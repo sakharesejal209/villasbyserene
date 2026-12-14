@@ -207,6 +207,7 @@ const AdminPropertiesPage = () => {
       checkout_time: "10:30 AM",
       maxcapacity: 10,
       bedroomcount: 3,
+      slug: "",
       mealsAvailable: false,
     },
   });
@@ -443,6 +444,21 @@ const AdminPropertiesPage = () => {
                 <TextField
                   {...field}
                   label="Property Name *"
+                  size="small"
+                  fullWidth
+                  error={!!fieldState.error}
+                  helperText={fieldState.error?.message}
+                />
+              )}
+            />
+            <Controller
+              name="slug"
+              control={control}
+              rules={{ required: "Slug is required" }}
+              render={({ field, fieldState }) => (
+                <TextField
+                  {...field}
+                  label="Slug *"
                   size="small"
                   fullWidth
                   error={!!fieldState.error}

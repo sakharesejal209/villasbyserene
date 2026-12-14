@@ -11,6 +11,7 @@ export default interface PropertyForm {
   checkin_time: string;
   checkout_time: string;
   maxcapacity: number;
+  slug: string;
   bedroomcount: number;
   mealsAvailable: boolean;
 }
