@@ -16,7 +16,7 @@ export const TopLocations = () => {
   const isDark = theme.palette.mode === "dark";
 
   return (
-    <section>
+    <section id="destinations">
       <div className="container">
         <FadeInSection>
           <div className="text-center mb-10 md:mb-12">
@@ -75,7 +75,12 @@ export const TopLocations = () => {
                           variant="body2"
                           sx={{
                             color: "rgba(255,255,255,0.85)",
-                            fontSize: {xs: '10px', sm: '12px', md: '12px', lg: '14px'}
+                            fontSize: {
+                              xs: "10px",
+                              sm: "12px",
+                              md: "12px",
+                              lg: "14px",
+                            },
                           }}
                         >
                           {item.description}
