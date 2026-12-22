@@ -1019,8 +1019,8 @@ const Property: FC<PropertyPropType> = ({
         slotProps={{
           paper: {
             sx: {
-              width: { xs: "95vw", md: "80vw" },
-              maxHeight: "96vh",
+              width: { xs: "90vw", md: "65vw" },
+              maxHeight: "95vh",
               borderRadius: 2,
               backgroundImage: "none",
             },

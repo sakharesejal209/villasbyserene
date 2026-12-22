@@ -1,6 +1,6 @@
 import { FC, useState } from "react";
 import { Masonry } from "@mui/lab";
-import { Dialog, DialogContent, IconButton } from "@mui/material";
+import { Box, Dialog, DialogContent, IconButton } from "@mui/material";
 import { IoClose as CloseIcon } from "react-icons/io5";
 
 import { Carousel } from "@/application/default";
@@ -111,7 +111,7 @@ const ImageGallery: FC<ImageGalleryPropType> = (props) => {
           sx={{
             width: "100%",
             height: "100%",
-            maxHeight: "100vh", // ← add this
+            // maxHeight: "100vh", // ← add this
             padding: "0",
             paddingRight: "0px",
             overflow: "hidden",
@@ -125,12 +125,12 @@ const ImageGallery: FC<ImageGalleryPropType> = (props) => {
           >
             {images.map((e, idx) => (
               <SwiperSlide key={idx}>
-                <div
+                <Box
                   // className="relative w-full aspect-4/3 overflow-hidden"
-                  style={{
+                  sx={{
                     position: "relative",
                     width: "100%",
-                    height: "90vh",
+                    height: { md: "90vh", xs: "40vh" },
                   }}
                 >
                   <Image
@@ -144,7 +144,7 @@ const ImageGallery: FC<ImageGalleryPropType> = (props) => {
                     onLoadingComplete={(img) => handleImageLoad(idx, img)}
                     priority={idx === 0}
                   />
-                </div>
+                </Box>
               </SwiperSlide>
             ))}
           </Carousel>

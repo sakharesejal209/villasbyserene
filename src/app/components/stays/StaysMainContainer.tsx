@@ -348,10 +348,10 @@ const StaysMainContainer: FC = () => {
               onClick={() => setopenFilters(true)}
               startIcon={<TuneOutlined />}
               className="w-full"
-              color={theme.palette.mode == "light" ? "primary" : "secondary"}
+              color="primary"
             >
               <Typography
-                color={theme.palette.mode == "light" ? "primary" : "secondary"}
+                color="primary"
                 className="mb-0.5!"
                 variant="subtitle1"
               >
