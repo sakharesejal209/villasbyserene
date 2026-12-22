@@ -33,4 +33,11 @@ export default interface BookingQuoteDTO {
 
   // Final
   total: number; // stay_charges + commission + gst + cleaning_fee
+
+  nightDiscount?: {
+    nightNumber: number;
+    date: string;
+    nightPrice: number;
+    discountAmount: number;
+  } | null;
 }

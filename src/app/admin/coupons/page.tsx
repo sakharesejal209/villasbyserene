@@ -2,6 +2,7 @@
 
 import { FC, useCallback, useEffect, useState } from "react";
 import {
+  Alert,
   Box,
   Button,
   Chip,
@@ -39,6 +40,15 @@ import { httpService } from "@/app/@services";
 // ─── Types ────────────────────────────────────────────────────────────────────
 
 type DiscountType = "PERCENT" | "FLAT";
+// NEW: TOTAL = whole booking, NTH_NIGHT = one specific night
+type DiscountScope = "TOTAL" | "NTH_NIGHT";
+
+// NEW: 1 -> 1st, 2 -> 2nd, 3 -> 3rd, 4 -> 4th
+const ordinal = (n: number): string => {
+  const suffix = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${suffix[(v - 20) % 10] || suffix[v] || suffix[0]}`;
+};
 
 interface Coupon {
   id: string;
@@ -51,6 +61,9 @@ interface Coupon {
   isActive: boolean;
   singleUsePerUser: boolean;
   restrictedToUserId: string | null;
+  appliesTo?: DiscountScope; // NEW
+  nightNumber?: number | null; // NEW
+  maxDiscountAmount?: number | null; // NEW
   createdAt: string;
   createdBy: string | null;
   redemptionCount: number;
@@ -73,6 +86,9 @@ const EMPTY_FORM = {
   singleUsePerUser: true,
   restrictedToUserId: null as string | null,
   restricted_user_email: "",
+  appliesTo: "TOTAL" as DiscountScope, // NEW
+  nightNumber: "", // NEW
+  maxDiscountAmount: "", // NEW (leave empty for no cap)
 };
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -88,6 +104,7 @@ const AdminCouponsTab: FC = () => {
   const [userResults, setUserResults] = useState<UserSearchResult[]>([]);
   const [userSearching, setUserSearching] = useState(false);
   const [deleteConfirmId, setDeleteConfirmId] = useState<string | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null); // NEW
 
   const fetchCoupons = useCallback(async () => {
     setLoading(true);
@@ -126,6 +143,7 @@ const AdminCouponsTab: FC = () => {
   const openCreate = () => {
     setEditingId(null);
     setForm({ ...EMPTY_FORM });
+    setSaveError(null); // NEW
     setUserSearch("");
     setUserResults([]);
     setDialogOpen(true);
@@ -144,7 +162,13 @@ const AdminCouponsTab: FC = () => {
       singleUsePerUser: c.singleUsePerUser,
       restrictedToUserId: c.restrictedToUserId,
       restricted_user_email: "",
+      appliesTo: c.appliesTo ?? "TOTAL", // NEW
+      nightNumber: c.nightNumber ? String(c.nightNumber) : "", // NEW
+      maxDiscountAmount: c.maxDiscountAmount
+        ? String(c.maxDiscountAmount)
+        : "", // NEW
     });
+    setSaveError(null); // NEW
     setUserSearch("");
     setUserResults([]);
     setDialogOpen(true);
@@ -153,6 +177,7 @@ const AdminCouponsTab: FC = () => {
   const handleSave = async () => {
     if (!form.code.trim() || !form.discountValue) return;
     setSaving(true);
+    setSaveError(null); // NEW
     try {
       const payload = {
         code: form.code.trim().toUpperCase(),
@@ -164,6 +189,15 @@ const AdminCouponsTab: FC = () => {
         isActive: form.isActive,
         singleUsePerUser: form.singleUsePerUser,
         restrictedToUserId: form.restrictedToUserId,
+        // NEW
+        appliesTo: form.appliesTo,
+        nightNumber:
+          form.appliesTo === "NTH_NIGHT" && form.nightNumber
+            ? Number(form.nightNumber)
+            : null,
+        maxDiscountAmount: form.maxDiscountAmount
+          ? Number(form.maxDiscountAmount)
+          : null,
       };
 
       if (editingId) {
@@ -174,6 +208,12 @@ const AdminCouponsTab: FC = () => {
 
       setDialogOpen(false);
       await fetchCoupons();
+    } catch (err: any) {
+      // NEW: show the backend's message instead of failing silently
+      const msg = err?.response?.data?.message;
+      setSaveError(
+        Array.isArray(msg) ? msg.join(", ") : (msg ?? "Could not save coupon."),
+      );
     } finally {
       setSaving(false);
     }
@@ -265,6 +305,16 @@ const AdminCouponsTab: FC = () => {
                     {c.discountType === "PERCENT"
                       ? `${c.discountValue}%`
                       : `₹${Number(c.discountValue).toLocaleString("en-IN")}`}
+                    {/* NEW: say which night a night coupon applies to */}
+                    {c.appliesTo === "NTH_NIGHT" && c.nightNumber ? (
+                      <Typography
+                        variant="caption"
+                        color="text.secondary"
+                        sx={{ display: "block" }}
+                      >
+                        on {ordinal(c.nightNumber)} night
+                      </Typography>
+                    ) : null}
                   </TableCell>
                   <TableCell>
                     <Typography variant="caption">
@@ -405,6 +455,60 @@ const AdminCouponsTab: FC = () => {
                 sx={{ flex: 1 }}
               />
             </Box>
+
+            {/* NEW: what the discount applies to */}
+            <Box sx={{ display: "flex", gap: 1 }}>
+              <FormControl size="small" sx={{ minWidth: 180 }}>
+                <InputLabel>Applies to</InputLabel>
+                <Select
+                  label="Applies to"
+                  value={form.appliesTo}
+                  onChange={(e) =>
+                    setForm((f) => ({
+                      ...f,
+                      appliesTo: e.target.value as DiscountScope,
+                      nightNumber:
+                        e.target.value === "TOTAL" ? "" : f.nightNumber,
+                    }))
+                  }
+                >
+                  <MenuItem value="TOTAL">Whole booking</MenuItem>
+                  <MenuItem value="NTH_NIGHT">A specific night</MenuItem>
+                </Select>
+              </FormControl>
+              {form.appliesTo === "NTH_NIGHT" && (
+                <TextField
+                  label="Night number"
+                  size="small"
+                  type="number"
+                  value={form.nightNumber}
+                  onChange={(e) =>
+                    setForm((f) => ({ ...f, nightNumber: e.target.value }))
+                  }
+                  inputProps={{ min: 1, step: 1 }}
+                  placeholder="e.g. 2"
+                  sx={{ flex: 1 }}
+                />
+              )}
+            </Box>
+            {form.appliesTo === "NTH_NIGHT" && (
+              <Typography variant="caption" color="text.secondary">
+                The discount applies to that night&apos;s room rate plus its
+                share of extra guest, child and pet charges. Stays shorter than
+                the night number cannot use this coupon. The guest&apos;s
+                check-in date decides which date is the Nth night.
+              </Typography>
+            )}
+            <TextField
+              label="Max discount in ₹ (leave blank for no cap)"
+              size="small"
+              type="number"
+              value={form.maxDiscountAmount}
+              onChange={(e) =>
+                setForm((f) => ({ ...f, maxDiscountAmount: e.target.value }))
+              }
+              inputProps={{ min: 1 }}
+            />
 
             <Box sx={{ display: "flex", gap: 1 }}>
               <DatePicker
@@ -553,6 +657,12 @@ const AdminCouponsTab: FC = () => {
                 </Box>
               )}
             </Box>
+            {/* NEW: backend validation errors */}
+            {saveError && (
+              <Alert severity="error" sx={{ py: 0.5 }}>
+                {saveError}
+              </Alert>
+            )}
           </Box>
         </DialogContent>
         <DialogActions sx={{ px: 3, pb: 2 }}>
@@ -563,7 +673,13 @@ const AdminCouponsTab: FC = () => {
             size="small"
             variant="contained"
             onClick={handleSave}
-            disabled={saving || !form.code.trim() || !form.discountValue}
+            disabled={
+              saving ||
+              !form.code.trim() ||
+              !form.discountValue ||
+              // NEW: a night coupon must say which night
+              (form.appliesTo === "NTH_NIGHT" && !Number(form.nightNumber))
+            }
           >
             {saving ? (
               <CircularProgress size={16} />

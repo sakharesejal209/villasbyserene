@@ -58,6 +58,13 @@ interface GuestForm {
 
 type AvailabilityStatus = "checking" | "available" | "unavailable" | "error";
 
+// NEW: 1 -> 1st, 2 -> 2nd, 3 -> 3rd, 4 -> 4th
+const ordinal = (n: number): string => {
+  const suffix = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${suffix[(v - 20) % 10] || suffix[v] || suffix[0]}`;
+};
+
 // ── Price row ─────────────────────────────────────────────────────
 
 const PriceRow: FC<{
@@ -139,6 +146,8 @@ const BookingPage: FC = () => {
     discountType: "PERCENT" | "FLAT";
     discountValue: number;
     validTo: string | null;
+    appliesTo: "TOTAL" | "NTH_NIGHT"; // NEW
+    nightNumber: number | null; // NEW
   }
   const [availableCoupons, setAvailableCoupons] = useState<
     AvailableCouponDto[]
@@ -205,7 +214,8 @@ const BookingPage: FC = () => {
     if (authLoading) return;
     if (!checkIn) return;
     setCouponsLoading(true);
-    const qs = `checkIn=${encodeURIComponent(checkIn)}`;
+    // NEW: checkOut lets the backend hide night coupons the stay is too short for
+    const qs = `checkIn=${encodeURIComponent(checkIn)}&checkOut=${encodeURIComponent(checkOut)}`;
     httpService<AvailableCouponDto[]>()
       .get(`/coupon/available?${qs}`)
       .then((data) => setAvailableCoupons(data))
@@ -268,6 +278,17 @@ const BookingPage: FC = () => {
         },
         idempotencyKey,
       );
+
+      // NEW: the server recalculates the price. If it differs from what the guest
+      // saw (for example the coupon is no longer valid), stop before Razorpay opens.
+      if (booking.amount !== Math.round(quote.total) * 100) {
+        setPayError(
+          `The price changed to ${formatINR(booking.amount / 100)}. Please review the summary and pay again.`,
+        );
+        if (appliedCoupon) handleRemoveCoupon();
+        setPaying(false);
+        return;
+      }
 
       const unitGroup = property?.unit_groups.find(
         (g) => g.display_unit.unit_id === unitId,
@@ -1347,10 +1368,15 @@ ${halfRefundBy.format("DD MMM YYYY")}`,
                               >
                                 {availableCoupons.map((c) => {
                                   const isApplied = appliedCoupon === c.code;
+                                  // NEW: night coupons say which night they apply to
+                                  const target =
+                                    c.appliesTo === "NTH_NIGHT" && c.nightNumber
+                                      ? `your ${ordinal(c.nightNumber)} night`
+                                      : "your stay";
                                   const discountLabel =
                                     c.discountType === "PERCENT"
-                                      ? `${c.discountValue}% off your stay`
-                                      : `₹${c.discountValue} off your stay`;
+                                      ? `${c.discountValue}% off ${target}`
+                                      : `₹${c.discountValue} off ${target}`;
                                   const savingsLabel =
                                     isApplied &&
                                     (quote?.discount_amount ?? 0) > 0
@@ -1638,7 +1664,10 @@ ${halfRefundBy.format("DD MMM YYYY")}`,
                             color="success.main"
                             fontWeight={500}
                           >
-                            Coupon savings
+                            {/* NEW: name the discounted night when it is a night coupon */}
+                            {quote.nightDiscount
+                              ? `${ordinal(quote.nightDiscount.nightNumber)} night discount (${dayjs(quote.nightDiscount.date).format("DD MMM")})`
+                              : "Coupon savings"}
                           </Typography>
                         </Box>
                         <Typography
