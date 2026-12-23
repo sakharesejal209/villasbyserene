@@ -301,19 +301,77 @@ import { usePathname, useRouter } from "next/navigation";
 
 const PROPERTY_ROUTES = [/^\/property\//, /^\/checkout\//];
 
-// New key on purpose. Visitors who already have the old "_seen" value would otherwise stay blocked.
-const PROMO_STORAGE_KEY = "vbs_newuser_promo";
+// Popup never shows on these routes
+const SUPPRESS_ROUTES = [/^\/booking/, /^\/checkout/, /^\/admin/];
+
+// NEW: the Meta ad lands here, so visitors on this route always see the New Year offer
+const AD_LANDING_ROUTES = [/^\/stays\/all/];
 
 const RESHOW_AFTER_MS = 6 * 60 * 60 * 1000; // set to 0 to show on every refresh
 const MAX_SHOWS = 3; // stop after this many appearances if never claimed
 
-const SUPPRESS_ROUTES = [/^\/booking/, /^\/checkout/, /^\/admin/];
+// ── Offers ───────────────────────────────────────────────────────
+// NEW: one config per offer. Each has its own storage key, so dismissing one
+// never hides the other.
+type Offer = {
+  storageKey: string;
+  eyebrow: string;
+  headline: string;
+  subline: string;
+  title: string;
+  body: string;
+  code: string;
+  footer: string;
+  endsAt: number; // popup stops showing after this time
+  bannerUrl?: string; // optional. Without it the banner uses a green gradient
+};
+
+const CHRISTMAS: Offer = {
+  storageKey: "vbs_newuser_promo", // unchanged, so existing visitors keep their state
+  eyebrow: "Christmas Offer",
+  headline: "15%",
+  subline: "off on Christmas stays",
+  title: "Book your Christmas getaway",
+  body: "Valid on check-ins from 25th to 26th Dec. Apply at checkout.",
+  code: "SERENEXMAS15",
+  footer: "Check-in 25th to 26th Dec only",
+  endsAt: new Date("2026-12-26T23:59:59+05:30").getTime(),
+  bannerUrl:
+    "https://firebasestorage.googleapis.com/v0/b/villasbyserene-6a7c7.firebasestorage.app/o/xmas-banner.webp?alt=media&token=39fe7c4d-6956-4c86-b6b9-557ba7ddfb7e",
+};
+
+// NEW: path to your New Year GIF. Put the file in the /public folder and set the
+// path from there, for example a file at public/promo/new-year.gif is "/promo/new-year.gif".
+// Keep the GIF under about 1 MB so it loads fast on mobile data.
+const NEW_YEAR_BANNER_GIF = "/assets/nye.gif";
+
+const NEW_YEAR: Offer = {
+  storageKey: "vbs_nye_promo",
+  eyebrow: "New Year Offer",
+  headline: "31%",
+  subline: "off on your 2nd night",
+  title: "Ring in the New Year with us",
+  body: "Check in on 31st Dec and get 31% off your 2nd night (1st Jan). Apply at checkout.",
+  code: "SERENENYE31",
+  footer: "Check-in 31st Dec only · Stays of 2 nights or more",
+  endsAt: new Date("2026-12-31T23:59:59+05:30").getTime(),
+  bannerUrl: NEW_YEAR_BANNER_GIF, // CHANGED: the GIF plays in the top banner
+};
+
+// NEW: which offer to show right now
+// - ad landing page: always the New Year offer
+// - everywhere else: Christmas until it ends, then New Year
+const pickOffer = (pathname: string, now: number): Offer | null => {
+  if (now > NEW_YEAR.endsAt) return null;
+  if (AD_LANDING_ROUTES.some((r) => r.test(pathname))) return NEW_YEAR;
+  return now <= CHRISTMAS.endsAt ? CHRISTMAS : NEW_YEAR;
+};
 
 type PromoState = { claimed: boolean; shownCount: number; lastShownAt: number };
 
-const readPromoState = (): PromoState => {
+const readPromoState = (key: string): PromoState => {
   try {
-    const raw = localStorage.getItem(PROMO_STORAGE_KEY);
+    const raw = localStorage.getItem(key);
     if (raw) return JSON.parse(raw) as PromoState;
   } catch {
     /* ignore */
@@ -321,9 +379,9 @@ const readPromoState = (): PromoState => {
   return { claimed: false, shownCount: 0, lastShownAt: 0 };
 };
 
-const writePromoState = (state: PromoState) => {
+const writePromoState = (key: string, state: PromoState) => {
   try {
-    localStorage.setItem(PROMO_STORAGE_KEY, JSON.stringify(state));
+    localStorage.setItem(key, JSON.stringify(state));
   } catch {
     /* ignore */
   }
@@ -331,38 +389,79 @@ const writePromoState = (state: PromoState) => {
 
 export default function PromoPopup() {
   const [open, setOpen] = useState(false);
+  const [offer, setOffer] = useState<Offer | null>(null);
   const [copied, setCopied] = useState(false);
+  const [shownHeadline, setShownHeadline] = useState(""); // NEW: for the count-up
   const router = useRouter();
   const pathname = usePathname();
   const onPropertyPage = PROPERTY_ROUTES.some((r) => r.test(pathname));
+  const onAdLanding = AD_LANDING_ROUTES.some((r) => r.test(pathname));
+  const stayHere = onPropertyPage || onAdLanding; // CTA just closes on these pages
 
   const suppressed = SUPPRESS_ROUTES.some((r) => r.test(pathname));
 
   useEffect(() => {
     if (suppressed) return;
-    const state = readPromoState();
+    const next = pickOffer(pathname, Date.now());
+    if (!next) return;
+
+    const state = readPromoState(next.storageKey);
     if (state.claimed) return;
     if (state.shownCount >= MAX_SHOWS) return;
     if (Date.now() - state.lastShownAt < RESHOW_AFTER_MS) return;
 
     const t = setTimeout(() => {
-      writePromoState({
+      writePromoState(next.storageKey, {
         ...state,
         shownCount: state.shownCount + 1,
         lastShownAt: Date.now(),
       });
+      setOffer(next);
       setOpen(true);
     }, 3000);
     return () => clearTimeout(t);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [suppressed]);
 
-  const markClaimed = () =>
-    writePromoState({ ...readPromoState(), claimed: true });
+  // NEW: the big number counts up from 0 when the popup opens (about 0.9 s).
+  // Skipped for people who have reduced motion turned on.
+  useEffect(() => {
+    if (!open || !offer) return;
+    const target = parseInt(offer.headline, 10);
+    const suffix = offer.headline.replace(/[0-9]/g, "");
+    const reduceMotion = window.matchMedia(
+      "(prefers-reduced-motion: reduce)",
+    ).matches;
+    if (!Number.isFinite(target) || reduceMotion) {
+      setShownHeadline(offer.headline);
+      return;
+    }
+    const DURATION = 900;
+    const start = performance.now();
+    let raf = 0;
+    const tick = (now: number) => {
+      const p = Math.min((now - start) / DURATION, 1);
+      const eased = 1 - Math.pow(1 - p, 3); // ease out
+      setShownHeadline(`${Math.round(target * eased)}${suffix}`);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [open, offer]);
+
+  const markClaimed = () => {
+    if (!offer) return;
+    writePromoState(offer.storageKey, {
+      ...readPromoState(offer.storageKey),
+      claimed: true,
+    });
+  };
 
   const handleClose = () => setOpen(false); // closing alone no longer hides it forever
 
   const handleCopy = () => {
-    navigator.clipboard.writeText("SERENEXMAS15").catch(() => {});
+    if (!offer) return;
+    navigator.clipboard.writeText(offer.code).catch(() => {});
     markClaimed();
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
@@ -371,12 +470,12 @@ export default function PromoPopup() {
   const handleCta = () => {
     markClaimed();
     setOpen(false);
-    if (!onPropertyPage) {
+    if (!stayHere) {
       router.push("/stays/all");
     }
   };
 
-  if (!open) return null;
+  if (!open || !offer) return null;
 
   return (
     <Dialog
@@ -395,26 +494,33 @@ export default function PromoPopup() {
             bgcolor: "",
             m: { xs: 2, sm: 3 },
             border: "0.2px solid rgba(200,146,42,0.7)",
+            // NEW: soft rise-in when the popup opens
+            animation: "promoIn 320ms cubic-bezier(0.2, 0.8, 0.2, 1) both",
+            "@keyframes promoIn": {
+              from: { opacity: 0, transform: "translateY(14px) scale(0.97)" },
+              to: { opacity: 1, transform: "none" },
+            },
+            "@media (prefers-reduced-motion: reduce)": { animation: "none" },
           },
         },
       }}
     >
-      {/* Top — background image with overlay */}
+      {/* Top — background image (or gradient) with overlay */}
       <Box
         sx={{
           position: "relative",
-          backgroundImage:
-            "url(https://firebasestorage.googleapis.com/v0/b/villasbyserene-6a7c7.firebasestorage.app/o/xmas-banner.webp?alt=media&token=39fe7c4d-6956-4c86-b6b9-557ba7ddfb7e)",
+          backgroundImage: offer.bannerUrl
+            ? `url(${offer.bannerUrl})`
+            : "linear-gradient(135deg, #1B4332 0%, #0a0804 100%)",
           backgroundSize: "cover",
           backgroundPosition: "center",
           px: { xs: 3, sm: 4 },
           pt: 4.5,
-          pb: 4,
+          pb: 5,
           "&::before": {
             content: '""',
             position: "absolute",
             inset: 0,
-            background: "rgba(10,8,4,0.4)",
             pointerEvents: "none",
           },
         }}
@@ -435,8 +541,6 @@ export default function PromoPopup() {
           <CloseIcon size={15} />
         </IconButton>
 
-        {/* Eyebrow label */}
-
         {/* Discount block */}
         <Box sx={{ textAlign: "center", position: "relative", zIndex: 5 }}>
           <Typography
@@ -449,7 +553,7 @@ export default function PromoPopup() {
               position: "relative",
             }}
           >
-            Christmas Offer
+            {offer.eyebrow}
           </Typography>
           <Typography
             sx={{
@@ -459,10 +563,11 @@ export default function PromoPopup() {
               lineHeight: 1,
               color: "#fff",
               letterSpacing: "-2px",
+              fontVariantNumeric: "tabular-nums",
               marginY: 2,
             }}
           >
-            15%
+            {shownHeadline || offer.headline}
           </Typography>
           <Typography
             variant="caption"
@@ -473,12 +578,12 @@ export default function PromoPopup() {
               mt: 0.75,
             }}
           >
-            off on Christmas stays
+            {offer.subline}
           </Typography>
         </Box>
       </Box>
 
-      {/* Bottom — dark body */}
+      {/* Bottom — body */}
       <Box sx={{ px: { xs: 3, sm: 4 }, pb: 4 }}>
         {/* Divider */}
         <Box
@@ -495,7 +600,6 @@ export default function PromoPopup() {
               width: 4,
               height: 4,
               borderRadius: "50%",
-              // bgcolor: "rgba(255,255,255,0.2)",
             }}
           />
           <Box sx={{ flex: 1, height: "1px" }} />
@@ -506,23 +610,21 @@ export default function PromoPopup() {
           sx={{
             fontSize: 15,
             fontWeight: 600,
-            // color: "#fff",
             textAlign: "center",
             mb: 0.75,
           }}
         >
-          Book your Christmas getaway
+          {offer.title}
         </Typography>
         <Typography
           sx={{
             fontSize: 13,
-            // color: "rgba(255,255,255,0.4)",
             textAlign: "center",
             mb: 3,
             lineHeight: 1.5,
           }}
         >
-          Valid on check-ins from 25th to 26th Dec. Apply at checkout.
+          {offer.body}
         </Typography>
 
         {/* Coupon code */}
@@ -532,6 +634,9 @@ export default function PromoPopup() {
             alignItems: "center",
             justifyContent: "space-between",
             border: "2.5px dashed rgba(200,146,42,0.7)",
+            // NEW: border turns green for a moment after copying
+            borderColor: copied ? "success.main" : "rgba(200,146,42,0.7)",
+            transition: "border-color 0.2s ease",
             borderRadius: "10px",
             px: 2,
             py: 1.5,
@@ -544,11 +649,10 @@ export default function PromoPopup() {
               fontSize: { xs: 13, sm: 14 },
               fontWeight: 700,
               letterSpacing: "3px",
-              // color: "rgba(255,255,255,0.75)",
               fontVariantNumeric: "tabular-nums",
             }}
           >
-            SERENEXMAS15
+            {offer.code}
           </Typography>
           <Button size="small" onClick={handleCopy}>
             {copied ? "Copied" : "Copy"}
@@ -568,9 +672,17 @@ export default function PromoPopup() {
             letterSpacing: "0.3px",
             py: 1.5,
             mb: 2.5,
+            // NEW: small lift on hover, small press on click
+            transition: "transform 0.15s ease",
+            "&:hover": { transform: "translateY(-1px)" },
+            "&:active": { transform: "scale(0.98)" },
+            "@media (prefers-reduced-motion: reduce)": {
+              transition: "none",
+              "&:hover, &:active": { transform: "none" },
+            },
           }}
         >
-          {onPropertyPage ? "Got It, Apply at Checkout" : "Browse Villas"}
+          {stayHere ? "Got It, Apply at Checkout" : "Browse Villas"}
         </Button>
 
         {/* Footer note */}
@@ -581,7 +693,7 @@ export default function PromoPopup() {
             letterSpacing: "0.3px",
           }}
         >
-          Check-in 25th to 26th Dec only
+          {offer.footer}
         </Typography>
       </Box>
     </Dialog>
