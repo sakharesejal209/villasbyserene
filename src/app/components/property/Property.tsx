@@ -986,6 +986,18 @@ const Property: FC<PropertyPropType> = ({
                     Select dates to see total
                   </Typography>
                 )}
+                {/* NEW: coupon hint from the booking widget */}
+                {widgetState?.couponHint && (
+                  <Typography
+                    variant="caption"
+                    color="success.main"
+                    fontWeight={600}
+                    noWrap
+                    sx={{ display: "block" }}
+                  >
+                    {widgetState.couponHint}
+                  </Typography>
+                )}
               </div>
             ) : (
               <div>

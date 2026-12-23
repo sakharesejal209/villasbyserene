@@ -55,7 +55,62 @@ export interface WidgetState {
   infants: number;
   nights: number;
   totalPrice: number | null;
+  couponHint?: string | null; // NEW: short line for the mobile bar, e.g. "Save ₹4,000 with CODE at checkout"
 }
+
+// NEW: shape of /coupon/available
+interface AvailableCoupon {
+  code: string;
+  discountType: "PERCENT" | "FLAT";
+  discountValue: number;
+  appliesTo?: "TOTAL" | "NTH_NIGHT";
+  nightNumber?: number | null;
+}
+
+// NEW: offers shown to guests who are NOT logged in. Logged-in users get the
+// live list from the backend instead. Keep these in step with the coupons you
+// create in admin: same code, same check-in dates, same nth night. An offer stops
+// showing by itself once its check-in window has passed.
+const GUEST_OFFERS: {
+  code: string;
+  description: string; // e.g. "31% off your 2nd night"
+  checkInFrom: string; // YYYY-MM-DD, inclusive
+  checkInTo: string; // YYYY-MM-DD, inclusive
+  minNights: number;
+}[] = [
+  {
+    code: "SERENENYE31",
+    description: "31% off your 2nd night",
+    checkInFrom: "2026-12-31",
+    checkInTo: "2026-12-31",
+    minNights: 2,
+  },
+  {
+    code: "SERENEXMAS15",
+    description: "15% off your stay",
+    checkInFrom: "2026-12-25",
+    checkInTo: "2026-12-26",
+    minNights: 1,
+  },
+];
+
+// NEW: 1 -> 1st, 2 -> 2nd, 3 -> 3rd, 4 -> 4th
+const ordinal = (n: number): string => {
+  const suffix = ["th", "st", "nd", "rd"];
+  const v = n % 100;
+  return `${n}${suffix[(v - 20) % 10] || suffix[v] || suffix[0]}`;
+};
+
+// NEW: "31% off your 2nd night" / "15% off your stay"
+const describeCoupon = (c: AvailableCoupon): string => {
+  const target =
+    c.appliesTo === "NTH_NIGHT" && c.nightNumber
+      ? `your ${ordinal(c.nightNumber)} night`
+      : "your stay";
+  return c.discountType === "PERCENT"
+    ? `${c.discountValue}% off ${target}`
+    : `₹${Number(c.discountValue).toLocaleString("en-IN")} off ${target}`;
+};
 
 interface BookingWidgetProps {
   propertyId: string;
@@ -210,7 +265,20 @@ const BookingWidget: FC<BookingWidgetProps> = ({
   //   null,
   // );
 
-  const { user } = useAuth();
+  // NEW: best coupon for the selected dates and what it would save at checkout
+  const [offer, setOffer] = useState<{
+    code: string;
+    saving: number;
+    description: string;
+  } | null>(null);
+
+  // NEW: discounted price for a guest (not logged in), from the quote with the offer code
+  const [guestPricing, setGuestPricing] = useState<{
+    saving: number;
+    total: number;
+  } | null>(null);
+
+  const { user, loading: authLoading, login } = useAuth();
 
   const { control, setValue, getValues, watch } = useForm<FormValues>({
     defaultValues: {
@@ -237,6 +305,17 @@ const BookingWidget: FC<BookingWidgetProps> = ({
 
   const checkinRate =
     checkIn && group && hasPricing ? getCheckinRate(checkIn, group) : null;
+
+  // NEW: offer to show a guest who is not logged in (no backend call needed)
+  const guestOffer =
+    !authLoading && !user && hasPricing && checkIn && nights >= 1
+      ? (GUEST_OFFERS.find((o) => {
+          const d = checkIn.format("YYYY-MM-DD");
+          return (
+            d >= o.checkInFrom && d <= o.checkInTo && nights >= o.minNights
+          );
+        }) ?? null)
+      : null;
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const adultsRef = useRef(adults);
@@ -305,8 +384,19 @@ const BookingWidget: FC<BookingWidgetProps> = ({
       infants,
       nights,
       totalPrice: quote?.total ?? null, // backend already multiplies by rooms
+      // NEW
+      couponHint: offer
+        ? `Save ${formatINR(offer.saving)} with ${offer.code} at checkout`
+        : guestOffer
+          ? guestPricing && guestPricing.saving > 0
+            ? `Save ${formatINR(guestPricing.saving)} with ${guestOffer.code}`
+            : `${guestOffer.description} with ${guestOffer.code}`
+          : null,
     });
   }, [
+    offer,
+    guestOffer,
+    guestPricing,
     checkIn,
     checkOut,
     adults,
@@ -415,6 +505,157 @@ const BookingWidget: FC<BookingWidgetProps> = ({
     isDirect,
   ]);
 
+  // NEW: look for a coupon that applies to the selected dates, so the guest sees
+  // the saving before leaving this page. The backend filters by check-in date and
+  // stay length, so we never promise a coupon that checkout would reject.
+  useEffect(() => {
+    const unitId = group?.display_unit?.unit_id;
+    if (
+      authLoading ||
+      !user || // NEW: guests use GUEST_OFFERS, the backend route needs a login
+      !hasPricing ||
+      !unitId ||
+      !checkIn ||
+      !checkOut ||
+      nights < 1 ||
+      isSelectedUnitSoldOut
+    ) {
+      setOffer(null);
+      return;
+    }
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const ci = checkIn.format("YYYY-MM-DD");
+        const co = checkOut.format("YYYY-MM-DD");
+        const coupons = await httpService<AvailableCoupon[]>().get(
+          `/coupon/available?checkIn=${ci}&checkOut=${co}`,
+        );
+        // price each candidate (max 3) and keep the one that saves the most
+        const results = await Promise.all(
+          coupons.slice(0, 3).map(async (c) => {
+            try {
+              const q = await propertiesService.getBookingQuote({
+                unitId,
+                checkIn: ci,
+                checkOut: co,
+                adults: adultsRef.current,
+                children: childrenRef.current,
+                petCount: petCountRef.current,
+                rooms: unitsRef.current,
+                couponCode: c.code,
+              });
+              return { c, saving: q.discount_amount ?? 0 };
+            } catch {
+              return { c, saving: 0 };
+            }
+          }),
+        );
+        const best = results
+          .filter((r) => r.saving > 0)
+          .sort((a, b) => b.saving - a.saving)[0];
+        if (!cancelled) {
+          setOffer(
+            best
+              ? {
+                  code: best.c.code,
+                  saving: best.saving,
+                  description: describeCoupon(best.c),
+                }
+              : null,
+          );
+        }
+      } catch {
+        if (!cancelled) setOffer(null);
+      }
+    }, 800);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [
+    group,
+    checkIn,
+    checkOut,
+    nights,
+    hasPricing,
+    isSelectedUnitSoldOut,
+    adults,
+    children,
+    petCount,
+    units,
+    user,
+    authLoading,
+  ]);
+
+  // NEW: price the guest offer so we can show the discounted total before asking
+  // for a login. If the quote fails or returns no discount, the strip still shows
+  // with the offer text only, so it never disappears.
+  const guestOfferCode = guestOffer?.code ?? null;
+  useEffect(() => {
+    const unitId = group?.display_unit?.unit_id;
+    if (
+      !guestOfferCode ||
+      !unitId ||
+      !checkIn ||
+      !checkOut ||
+      nights < 1 ||
+      isSelectedUnitSoldOut
+    ) {
+      setGuestPricing(null);
+      return;
+    }
+    let cancelled = false;
+    const t = setTimeout(async () => {
+      try {
+        const q = await propertiesService.getBookingQuote({
+          unitId,
+          checkIn: checkIn.format("YYYY-MM-DD"),
+          checkOut: checkOut.format("YYYY-MM-DD"),
+          adults: adultsRef.current,
+          children: childrenRef.current,
+          petCount: petCountRef.current,
+          rooms: unitsRef.current,
+          couponCode: guestOfferCode,
+        });
+        if (!cancelled) {
+          setGuestPricing(
+            (q.discount_amount ?? 0) > 0
+              ? { saving: q.discount_amount ?? 0, total: q.total }
+              : null,
+          );
+        }
+      } catch {
+        if (!cancelled) setGuestPricing(null);
+      }
+    }, 800);
+    return () => {
+      cancelled = true;
+      clearTimeout(t);
+    };
+  }, [
+    guestOfferCode,
+    group,
+    checkIn,
+    checkOut,
+    nights,
+    isSelectedUnitSoldOut,
+    adults,
+    children,
+    petCount,
+    units,
+  ]);
+
+  // NEW: send the guest to login and bring them back to the same dates
+  const handleGuestLogin = () => {
+    const qs = new URLSearchParams({
+      checkIn: checkIn!.format("YYYY-MM-DD"),
+      checkOut: checkOut!.format("YYYY-MM-DD"),
+      guests: String(adults + children),
+    });
+    login(`${window.location.pathname}?${qs.toString()}`);
+  };
+
   // Optional: reset coupon if check-in date changes (coupon is date-specific)
   // useEffect(() => {
   //   setCouponStatus("idle");
@@ -480,7 +721,9 @@ const BookingWidget: FC<BookingWidgetProps> = ({
       nights,
     });
 
-    const token = encryptCheckout({
+    // NEW: send the offer code with the link, so checkout opens with it applied.
+    // Built as a variable first so TypeScript does not reject the extra field.
+    const checkoutPayload = {
       propertyId,
       unitId: group.display_unit.unit_id,
       checkIn: checkIn!.format("YYYY-MM-DD"),
@@ -490,8 +733,9 @@ const BookingWidget: FC<BookingWidgetProps> = ({
       infants,
       rooms: units,
       petCount,
-      // couponCode: couponStatus === "valid" ? couponCode : undefined,
-    });
+      couponCode: offer?.code ?? guestOffer?.code ?? undefined,
+    };
+    const token = encryptCheckout(checkoutPayload);
     router.push(`/checkout?b=${token}`);
   };
 
@@ -541,6 +785,26 @@ const BookingWidget: FC<BookingWidgetProps> = ({
   //     setDiscountAmount(0);
   //   }
   // };
+
+  // NEW: the offer shown inside the price summary (logged-in from the backend
+  // list, guest from GUEST_OFFERS). Not shown for sold-out dates.
+  const appliedOffer = isSelectedUnitSoldOut
+    ? null
+    : offer
+      ? {
+          code: offer.code,
+          label: offer.description,
+          saving: offer.saving,
+          isGuest: false,
+        }
+      : guestOffer
+        ? {
+            code: guestOffer.code,
+            label: guestOffer.description,
+            saving: guestPricing?.saving ?? 0,
+            isGuest: true,
+          }
+        : null;
 
   return (
     <div className="md:p-5">
@@ -1029,9 +1293,7 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                     <Box
                       sx={{ display: "flex", justifyContent: "space-between" }}
                     >
-                      <Typography variant="body2">
-                        GST on property charges
-                      </Typography>
+                      <Typography variant="body2">Convenience fee</Typography>
                       <Typography variant="body2">
                         {formatINR(quote.cleaning_fee)}
                       </Typography>
@@ -1045,6 +1307,41 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                       <PiConfetti size={12} /> Zero convenience fees on your
                       booking!
                     </Typography>
+                  )}
+
+                  {/* NEW: offer row, shows exactly what the offer gives */}
+                  {appliedOffer && (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "flex-start",
+                        gap: 1,
+                      }}
+                    >
+                      <Box sx={{ minWidth: 0 }}>
+                        <Typography
+                          variant="body2"
+                          color="success.main"
+                          fontWeight={700}
+                          className="flex gap-1 items-center"
+                        >
+                          <PiConfetti size={12} /> {appliedOffer.code}
+                        </Typography>
+                        <Typography variant="caption" color="text.secondary">
+                          {appliedOffer.label}
+                        </Typography>
+                      </Box>
+                      {appliedOffer.saving > 0 && (
+                        <Typography
+                          variant="body2"
+                          color="success.main"
+                          fontWeight={700}
+                        >
+                          -{formatINR(appliedOffer.saving)}
+                        </Typography>
+                      )}
+                    </Box>
                   )}
 
                   <Divider sx={{ my: 0.25 }} />
@@ -1125,9 +1422,42 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                       color="primary"
                     >
                       {/* {formatINR(quote.total - discountAmount)} */}
-                      {formatINR(quote.total)}
+                      {formatINR(
+                        appliedOffer && appliedOffer.saving > 0
+                          ? Math.max(0, quote.total - appliedOffer.saving)
+                          : quote.total,
+                      )}
                     </Typography>
                   </Box>
+
+                  {/* NEW: what to do next to get the offer */}
+                  {appliedOffer?.isGuest ? (
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        gap: 1,
+                      }}
+                    >
+                      <Typography variant="caption" color="text.secondary">
+                        Log in to apply this offer at checkout.
+                      </Typography>
+                      <Button
+                        size="small"
+                        variant="outlined"
+                        color="success"
+                        onClick={handleGuestLogin}
+                        sx={{ flexShrink: 0 }}
+                      >
+                        Log in
+                      </Button>
+                    </Box>
+                  ) : appliedOffer ? (
+                    <Typography variant="caption" color="text.secondary">
+                      Apply {appliedOffer.code} at checkout, the next step.
+                    </Typography>
+                  ) : null}
                 </>
               ) : (
                 <Box sx={{ py: 0.25 }}>

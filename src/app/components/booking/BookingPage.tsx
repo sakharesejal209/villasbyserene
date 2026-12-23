@@ -123,6 +123,11 @@ const BookingPage: FC = () => {
   const nights = dayjs(checkOut).diff(dayjs(checkIn), "day");
   const units = rooms;
   const totalPax = adults + children;
+  // NEW: coupon sent from the property page (the widget puts it in the link).
+  // Read with `as any` in case the checkout token type has no couponCode field.
+  const couponFromLink = String((stored as any)?.couponCode ?? "")
+    .trim()
+    .toUpperCase();
 
   // ── State ─────────────────────────────────────────────────────
   const [property, setProperty] = useState<PropertyDetailDTO | null>(null);
@@ -179,21 +184,44 @@ const BookingPage: FC = () => {
       return;
     }
 
-    Promise.all([
-      propertiesService.getProperty(propertyId),
-      propertiesService.getBookingQuote({
-        unitId,
-        checkIn,
-        checkOut,
-        adults,
-        children,
-        petCount,
-        rooms: units, // pass rooms so extra guest charge is calculated correctly,
-      }),
-    ])
-      .then(([prop, q]) => {
+    const baseQuote = {
+      unitId,
+      checkIn,
+      checkOut,
+      adults,
+      children,
+      petCount,
+      rooms: units, // pass rooms so extra guest charge is calculated correctly,
+    };
+
+    // NEW: try with the coupon from the link. If it is no longer valid, fall back
+    // to the normal price instead of failing the whole page.
+    const quoteWithCoupon = couponFromLink
+      ? propertiesService
+          .getBookingQuote({ ...baseQuote, couponCode: couponFromLink })
+          .then((q) => ({ q, applied: couponFromLink, failMsg: "" }))
+          .catch(async (err: any) => ({
+            q: await propertiesService.getBookingQuote(baseQuote),
+            applied: "",
+            failMsg:
+              err?.response?.data?.message ??
+              `${couponFromLink} could not be applied.`,
+          }))
+      : propertiesService
+          .getBookingQuote(baseQuote)
+          .then((q) => ({ q, applied: "", failMsg: "" }));
+
+    Promise.all([propertiesService.getProperty(propertyId), quoteWithCoupon])
+      .then(([prop, { q, applied, failMsg }]) => {
         setProperty(prop);
         setQuote(q);
+        // NEW
+        if (applied) {
+          setAppliedCoupon(applied);
+          setCouponInput(applied);
+        } else if (failMsg) {
+          setCouponError(failMsg);
+        }
       })
       .catch(() => setPayError("Failed to load booking details."))
       .finally(() => setLoadingPage(false));
