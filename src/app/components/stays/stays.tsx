@@ -427,6 +427,7 @@ import {
   Card,
   Chip,
   Divider,
+  Skeleton,
   Typography,
   useTheme,
 } from "@mui/material";
@@ -457,7 +458,43 @@ const GST_RATE = 18;
 
 type StaysPropType = {
   propertiesData: PropertyListItemDTO[];
+  loading?: boolean; // NEW: true while the dated prices are loading
 };
+
+// NEW: placeholder with the same layout as a property card
+const StaySkeletonCard = () => (
+  <Card
+    sx={{
+      display: "grid",
+      gridTemplateColumns: { xs: "1fr", sm: "1fr 1fr" },
+      gap: { xs: 0, md: 2 },
+      border: "1px solid",
+      borderColor: "divider",
+      overflow: "hidden",
+    }}
+  >
+    <Skeleton
+      variant="rectangular"
+      animation="wave"
+      sx={{ width: "100%", height: "auto", aspectRatio: "16/9" }}
+    />
+    <Box
+      sx={{
+        p: { xs: 1, md: 2.5 },
+        display: "flex",
+        flexDirection: "column",
+        gap: 1,
+      }}
+    >
+      <Skeleton variant="text" width="60%" height={32} />
+      <Skeleton variant="text" width="40%" />
+      <Skeleton variant="text" width="55%" />
+      <Skeleton variant="rounded" width="45%" height={22} />
+      <Box sx={{ flex: 1, minHeight: 24 }} />
+      <Skeleton variant="text" width="50%" height={40} />
+    </Box>
+  </Card>
+);
 
 export const getAccomodation = (type: string) => {
   switch (type) {
@@ -472,7 +509,7 @@ export const getAccomodation = (type: string) => {
   }
 };
 
-const Stays = ({ propertiesData }: StaysPropType) => {
+const Stays = ({ propertiesData, loading = false }: StaysPropType) => {
   const searchParams = useSearchParams();
   const theme = useTheme();
   const [fits, setFits] = useState<Record<string, "cover" | "contain">>({});
@@ -480,6 +517,16 @@ const Stays = ({ propertiesData }: StaysPropType) => {
   const checkIn = searchParams.get("checkIn");
   const checkOut = searchParams.get("checkOut");
   const guests = searchParams.get("guests");
+
+  // NEW: nights in the search, to show the stay total when it is more than one
+  const nights =
+    checkIn && checkOut
+      ? Math.round(
+          (Date.parse(`${checkOut}T00:00:00Z`) -
+            Date.parse(`${checkIn}T00:00:00Z`)) /
+            86_400_000,
+        )
+      : 0;
 
   const buildUrl = (property: PropertyListItemDTO) => {
     const params = new URLSearchParams();
@@ -491,7 +538,17 @@ const Stays = ({ propertiesData }: StaysPropType) => {
 
   return (
     <div className="col-span-12 md:col-span-9 w-full px-4 min-h-screen">
-      {propertiesData.length ? (
+      {loading ? (
+        // NEW: while the dated list loads, show skeletons, never the empty state
+        <Box
+          aria-busy="true"
+          sx={{ display: "grid", gridTemplateColumns: "1fr", gap: 2 }}
+        >
+          {[0, 1, 2].map((i) => (
+            <StaySkeletonCard key={i} />
+          ))}
+        </Box>
+      ) : propertiesData.length ? (
         <Box
           sx={{
             display: "grid",
@@ -507,15 +564,18 @@ const Stays = ({ propertiesData }: StaysPropType) => {
             );
             const url = buildUrl(item);
 
-            // NEW: show what the guest actually pays per night (stay charge +
-            // property charges + GST on property charges), not the bare base rate.
-            // Same rounding as the backend pricing service. Extra guest charges
-            // are not included because they depend on the guests selected.
-            const commissionPct = Number(
-              (item as PropertyListItemDTO & { vbs_commission?: number | null })
-                .vbs_commission ?? 0,
-            );
-            const allInPrice = priceResult
+            // NEW: the price the guest actually pays per night. The backend sends
+            // `allInPrice` (seasonal rates for the searched dates, extra guests,
+            // property charges and GST). If it is missing (backend not updated yet)
+            // we fall back to base rate plus property charges and GST.
+            const extra = item as PropertyListItemDTO & {
+              vbs_commission?: number | null;
+              allInPrice?: number | null;
+              allInTotal?: number | null;
+            };
+            const hasDates = !!(checkIn && checkOut);
+            const commissionPct = Number(extra.vbs_commission ?? 0);
+            const fallbackPrice = priceResult
               ? (() => {
                   const commission = Math.round(
                     (priceResult.price * commissionPct) / 100,
@@ -524,6 +584,13 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                   return priceResult.price + commission + gst;
                 })()
               : null;
+            const allInPrice = extra.allInPrice ?? fallbackPrice;
+            // NEW: for 2+ nights show what the guest pays for the stay, which is
+            // the number the booking widget shows. Per night stays as a hint.
+            const stayTotal =
+              nights > 1 && allInPrice != null
+                ? (extra.allInTotal ?? allInPrice * nights)
+                : null;
             const mappedAmenities = [...(item.amenities ?? [])]
               .sort((a, b) => a.display_order - b.display_order)
               .filter((a) => amenityIconMap[a.amenity_id]);
@@ -804,7 +871,7 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                               gap: 0.5,
                             }}
                           >
-                            {priceResult.type === "starting" && (
+                            {priceResult.type === "starting" && !hasDates && (
                               <Typography
                                 variant="caption"
                                 color="text.secondary"
@@ -818,17 +885,31 @@ const Stays = ({ propertiesData }: StaysPropType) => {
                               color="primary"
                             >
                               ₹
-                              {(allInPrice ?? priceResult.price).toLocaleString(
-                                "en-IN",
-                              )}
+                              {(
+                                stayTotal ??
+                                allInPrice ??
+                                priceResult.price
+                              ).toLocaleString("en-IN")}
                               /-
                             </Typography>
                             <Typography
                               variant="caption"
                               color="text.secondary"
                             >
-                              per night, incl. taxes &amp; fees
+                              {stayTotal !== null
+                                ? `for ${nights} nights${guests ? `, ${guests} guests` : ""}`
+                                : `per night${guests && hasDates ? ` for ${guests} guests` : ""}`}
+                              , incl. taxes &amp; fees
                             </Typography>
+                            {stayTotal !== null && (
+                              <Typography
+                                variant="caption"
+                                color="text.secondary"
+                              >
+                                (₹{allInPrice?.toLocaleString("en-IN")} per
+                                night)
+                              </Typography>
+                            )}
                           </Box>
                         ) : (
                           <Typography

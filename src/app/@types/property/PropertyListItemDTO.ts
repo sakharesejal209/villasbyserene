@@ -26,6 +26,8 @@ export default interface PropertyListItemDTO {
   slug: string;
   carousel_images: ImageDTO[];
   starting_price: number | null;
+  allInPrice?: number | null; // NEW: per-night price incl. seasonal, extra guests, fees and GST
+  allInTotal?: number | null; // NEW: the same for the whole stay (equals the quote total)
   vbs_commission: number | null;
   amenities: AmenityDTO[];
 }

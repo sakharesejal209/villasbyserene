@@ -1,6 +1,13 @@
 "use client";
 
-import { Dispatch, FC, SetStateAction, useState } from "react";
+import {
+  Dispatch,
+  FC,
+  SetStateAction,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { Controller, useForm, useWatch } from "react-hook-form";
 import { useParams, useRouter } from "next/navigation";
 import dayjs, { Dayjs } from "dayjs";
@@ -27,6 +34,9 @@ import { IoClose as CloseOutlined } from "react-icons/io5";
 import { locations } from "../home/searchBox";
 import allAmenities from "./data.json";
 import { StayFilters } from "./StaysMainContainer";
+
+// NEW: how long to wait after the last change before updating the URL
+const SYNC_DEBOUNCE_MS = 400;
 
 // ── Types───
 
@@ -99,6 +109,27 @@ const StaysSearchBox: FC<StaysSearchBoxProps> = ({
     router.replace(`/stays/${city}?${params.toString()}`, { scroll: false });
   };
 
+  // NEW: every change goes to the URL (and so refetches the list) only after
+  // the user pauses, so typing "10" or ticking three amenities makes one request
+  const syncTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const cancelPendingSync = () => {
+    if (syncTimer.current) {
+      clearTimeout(syncTimer.current);
+      syncTimer.current = null;
+    }
+  };
+
+  const scheduleSync = (values: FilterFormValues, price: [number, number]) => {
+    cancelPendingSync();
+    syncTimer.current = setTimeout(() => {
+      syncTimer.current = null;
+      syncUrl(values, price);
+    }, SYNC_DEBOUNCE_MS);
+  };
+
+  useEffect(() => cancelPendingSync, []);
+
   const handleChange = (
     field: keyof FilterFormValues,
     value: FilterFormValues[keyof FilterFormValues],
@@ -114,7 +145,7 @@ const StaysSearchBox: FC<StaysSearchBoxProps> = ({
           : value,
     }));
 
-    if (isDesktop) syncUrl(updated, appliedPrice);
+    if (isDesktop) scheduleSync(updated, appliedPrice); // CHANGED: debounced
   };
 
   const handlePriceApply = () => {
@@ -124,7 +155,10 @@ const StaysSearchBox: FC<StaysSearchBoxProps> = ({
       priceMin: priceRange[0],
       priceMax: priceRange[1],
     }));
-    if (isDesktop) syncUrl(getValues(), priceRange);
+    if (isDesktop) {
+      cancelPendingSync(); // the Apply click wins over any pending change
+      syncUrl(getValues(), priceRange);
+    }
   };
 
   const handleMobileApply = () => {

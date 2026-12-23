@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useEffect, useMemo, useRef, useState } from "react";
+import { FC, useEffect, useMemo, useState } from "react";
 import {
   Box,
   Button,
@@ -20,6 +20,11 @@ import { usePropertyStore } from "@/context/PropertyContext";
 import { PropertyListItemDTO } from "@/app/@types";
 import Stays from "./stays";
 import { propertiesService } from "@/app/@services";
+import {
+  getCachedList,
+  setCachedList,
+  staysListKey,
+} from "@/lib/stays-list-cache";
 import Image from "next/image";
 
 import StaysImage from "../../../../public/assets/staysImage.webp";
@@ -66,7 +71,7 @@ function readFiltersFromUrl(
 }
 
 const StaysMainContainer: FC = () => {
-  const { properties: storeProperties, availabilityCache } = usePropertyStore();
+  const { properties: storeProperties } = usePropertyStore();
 
   const searchParams = useSearchParams();
 
@@ -79,75 +84,63 @@ const StaysMainContainer: FC = () => {
     [slug, searchParams],
   );
 
-  const cacheHit =
-    availabilityCache &&
-    availabilityCache.checkIn === filters.checkIn &&
-    availabilityCache.checkOut === filters.checkOut;
+  // CHANGED: prices must come from a list fetched for these exact dates and
+  // guests. `storeProperties` has no dates, so its prices are weekday prices.
+  const hasDates = !!(filters.checkIn && filters.checkOut);
+  const dataKey = hasDates
+    ? staysListKey(
+        filters.checkIn as string,
+        filters.checkOut as string,
+        filters.guests,
+      )
+    : null;
 
-  const [availabilityFiltered, setAvailabilityFiltered] = useState<
-    PropertyListItemDTO[] | null
-  >(cacheHit ? availabilityCache.properties : null);
-  const [loading, setLoading] = useState(false);
+  const [fetched, setFetched] = useState<{
+    key: string;
+    properties: PropertyListItemDTO[];
+  } | null>(null);
+  const [failedKey, setFailedKey] = useState<string | null>(null);
+
+  // Read the shared cache during render, so coming back from a property page
+  // shows the right prices on the first paint instead of flashing the wrong ones
+  const datePriced = dataKey
+    ? (getCachedList(dataKey) ??
+      (fetched?.key === dataKey ? fetched.properties : null))
+    : null;
+
+  // Prices are pending until the dated list arrives (or the request fails)
+  const loading = !!dataKey && !datePriced && failedKey !== dataKey;
 
   const trigger = useScrollTrigger();
   const theme = useTheme();
 
   const [openFilters, setopenFilters] = useState(false);
 
-  const lastFetchedDates = useRef<{ checkIn: string; checkOut: string } | null>(
-    cacheHit
-      ? {
-          checkIn: availabilityCache.checkIn,
-          checkOut: availabilityCache.checkOut,
-        }
-      : null,
-  );
-
   useEffect(() => {
-    if (!filters.checkIn || !filters.checkOut) {
-      setAvailabilityFiltered(null);
-      setLoading(false);
-      lastFetchedDates.current = null;
-      return;
-    }
-
-    if (
-      lastFetchedDates.current?.checkIn === filters.checkIn &&
-      lastFetchedDates.current?.checkOut === filters.checkOut
-    ) {
-      return;
-    }
-    lastFetchedDates.current = {
-      checkIn: filters.checkIn,
-      checkOut: filters.checkOut,
-    };
+    if (!dataKey || getCachedList(dataKey)) return;
 
     let cancelled = false;
-
-    setLoading(true);
     propertiesService
-      .getProperties({ checkIn: filters.checkIn, checkOut: filters.checkOut })
+      .getProperties({
+        checkIn: filters.checkIn as string,
+        checkOut: filters.checkOut as string,
+        guests: filters.guests, // NEW: the backend needs this for extra guest charges
+      })
       .then((res) => {
-        if (cancelled) return;
-        setAvailabilityFiltered(res);
-        lastFetchedDates.current = {
-          checkIn: filters.checkIn as string,
-          checkOut: filters.checkOut as string,
-        };
+        setCachedList(dataKey, res); // valid even if the user moved on
+        if (!cancelled) setFetched({ key: dataKey, properties: res });
       })
       .catch(() => {
-        if (!cancelled) setAvailabilityFiltered(null);
-      })
-      .finally(() => {
-        setLoading(false);
+        if (!cancelled) setFailedKey(dataKey);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [filters.checkIn, filters.checkOut]);
+  }, [dataKey, filters.checkIn, filters.checkOut, filters.guests]);
 
-  const properties = availabilityFiltered ?? storeProperties;
+  // Until the dated list is ready (or if it failed) show the store list
+  const properties = datePriced ?? storeProperties;
 
   const filteredProperties = useMemo(() => {
     return properties.filter((p) => {
@@ -175,10 +168,14 @@ const StaysMainContainer: FC = () => {
       )
         return false;
 
-      if (p.starting_price !== null) {
-        if (filters.priceMin > 0 && p.starting_price < filters.priceMin)
-          return false;
-        if (filters.priceMax < PRICE_MAX && p.starting_price > filters.priceMax)
+      // CHANGED: filter on the price the card shows (all-in per night),
+      // not the base starting price
+      const cardPrice =
+        (p as PropertyListItemDTO & { allInPrice?: number | null })
+          .allInPrice ?? p.starting_price;
+      if (cardPrice !== null && cardPrice !== undefined) {
+        if (filters.priceMin > 0 && cardPrice < filters.priceMin) return false;
+        if (filters.priceMax < PRICE_MAX && cardPrice > filters.priceMax)
           return false;
       }
       return true;
@@ -334,12 +331,12 @@ const StaysMainContainer: FC = () => {
           setFilters={noopSetFilters}
           setopenFilters={setopenFilters}
         />
-        <Stays propertiesData={filteredProperties} />
+        <Stays propertiesData={filteredProperties} loading={loading} />
       </div>
 
       {/* Mobile */}
       <section className="md:hidden h-full w-full grid relative py-5! mt-10">
-        <Stays propertiesData={filteredProperties} />
+        <Stays propertiesData={filteredProperties} loading={loading} />
 
         <Slide appear={false} direction="up" in={!trigger}>
           <Paper className="md:hidden fixed bottom-5 left-5 h-fit w-[90%] px-4 py-3 z-50 rounded-3xl">
