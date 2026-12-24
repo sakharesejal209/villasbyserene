@@ -37,9 +37,15 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { useState } from "react";
-import { AdminPropertyImageDTO, AdminUnitDTO, AdminUnitImageDTO } from "@/app/@types";
-import { PropImageFlag, UnitImageFlag } from "@/app/@types/admin/dto/ImagesTabDTO";
-
+import {
+  AdminPropertyImageDTO,
+  AdminUnitDTO,
+  AdminUnitImageDTO,
+} from "@/app/@types";
+import {
+  PropImageFlag,
+  UnitImageFlag,
+} from "@/app/@types/admin/dto/ImagesTabDTO";
 
 // ─── Sortable property image card ────────────────────────────────────────────
 
@@ -48,8 +54,14 @@ interface SortablePropCardProps {
 }
 
 const SortablePropCard = ({ pi }: SortablePropCardProps) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: pi.image_id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: pi.image_id });
 
   return (
     <Box
@@ -91,7 +103,13 @@ const SortablePropCard = ({ pi }: SortablePropCardProps) => {
         src={pi.image!.image_url}
         sx={{ width: 400, height: 100, objectFit: "cover", borderRadius: 0.2 }}
       />
-      <Typography variant="caption" color="text.secondary" display="block" noWrap sx={{ fontSize: 9 }}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        noWrap
+        sx={{ fontSize: 9 }}
+      >
         {pi.image!.image_alt}
       </Typography>
     </Box>
@@ -105,8 +123,14 @@ interface SortableUnitCardProps {
 }
 
 const SortableUnitCard = ({ ui }: SortableUnitCardProps) => {
-  const { attributes, listeners, setNodeRef, transform, transition, isDragging } =
-    useSortable({ id: ui.image_id });
+  const {
+    attributes,
+    listeners,
+    setNodeRef,
+    transform,
+    transition,
+    isDragging,
+  } = useSortable({ id: ui.image_id });
 
   return (
     <Box
@@ -147,7 +171,13 @@ const SortableUnitCard = ({ ui }: SortableUnitCardProps) => {
         src={ui.image!.image_url}
         sx={{ width: 120, height: 80, objectFit: "cover", borderRadius: 0.2 }}
       />
-      <Typography variant="caption" color="text.secondary" display="block" noWrap sx={{ fontSize: 9 }}>
+      <Typography
+        variant="caption"
+        color="text.secondary"
+        display="block"
+        noWrap
+        sx={{ fontSize: 9 }}
+      >
         {ui.image!.image_alt}
       </Typography>
     </Box>
@@ -169,8 +199,16 @@ interface Props {
   onSelectedUnitChange: (v: string) => void;
   onUnassignProp: (imageId: string) => void;
   onUnassignUnit: (imageId: string) => void;
-  onTogglePropFlag: (imageId: string, flag: "is_banner_image" | "is_carousel_image", value: boolean) => void;
-  onToggleUnitFlag: (imageId: string, flag: "is_banner_image", value: boolean) => void;
+  onTogglePropFlag: (
+    imageId: string,
+    flag: "is_banner_image" | "is_carousel_image",
+    value: boolean,
+  ) => void;
+  onToggleUnitFlag: (
+    imageId: string,
+    flag: "is_banner_image",
+    value: boolean,
+  ) => void;
   onSavePropOrder: (ordered: AdminPropertyImageDTO[]) => Promise<void>;
   onSaveUnitOrder: (ordered: AdminUnitImageDTO[]) => Promise<void>;
   onBulkUnassignProp: (ids: string[]) => Promise<void>;
@@ -199,15 +237,21 @@ export const CurrentImagesStep = ({
 }: Props) => {
   // ── Property image modes ──
   const [propUnassignMode, setPropUnassignMode] = useState(false);
-  const [propUnassignSel, setPropUnassignSel] = useState<Set<string>>(new Set());
+  const [propUnassignSel, setPropUnassignSel] = useState<Set<string>>(
+    new Set(),
+  );
   const [bulkUnassigningProp, setBulkUnassigningProp] = useState(false);
   const [propReorderMode, setPropReorderMode] = useState(false);
-  const [propOrderItems, setPropOrderItems] = useState<AdminPropertyImageDTO[]>([]);
+  const [propOrderItems, setPropOrderItems] = useState<AdminPropertyImageDTO[]>(
+    [],
+  );
   const [savingPropOrder, setSavingPropOrder] = useState(false);
 
   // ── Unit image modes ──
   const [unitUnassignMode, setUnitUnassignMode] = useState(false);
-  const [unitUnassignSel, setUnitUnassignSel] = useState<Set<string>>(new Set());
+  const [unitUnassignSel, setUnitUnassignSel] = useState<Set<string>>(
+    new Set(),
+  );
   const [bulkUnassigningUnit, setBulkUnassigningUnit] = useState(false);
   const [unitReorderMode, setUnitReorderMode] = useState(false);
   const [unitOrderItems, setUnitOrderItems] = useState<AdminUnitImageDTO[]>([]);
@@ -224,7 +268,11 @@ export const CurrentImagesStep = ({
 
   const handleBulkUnassignProp = async () => {
     if (propUnassignSel.size === 0) return;
-    if (!confirm(`Remove ${propUnassignSel.size} image${propUnassignSel.size > 1 ? "s" : ""} from this property?`))
+    if (
+      !confirm(
+        `Remove ${propUnassignSel.size} image${propUnassignSel.size > 1 ? "s" : ""} from this property?`,
+      )
+    )
       return;
     setBulkUnassigningProp(true);
     await onBulkUnassignProp(Array.from(propUnassignSel));
@@ -235,7 +283,11 @@ export const CurrentImagesStep = ({
 
   const handleBulkUnassignUnit = async () => {
     if (unitUnassignSel.size === 0) return;
-    if (!confirm(`Remove ${unitUnassignSel.size} image${unitUnassignSel.size > 1 ? "s" : ""} from this unit?`))
+    if (
+      !confirm(
+        `Remove ${unitUnassignSel.size} image${unitUnassignSel.size > 1 ? "s" : ""} from this unit?`,
+      )
+    )
       return;
     setBulkUnassigningUnit(true);
     await onBulkUnassignUnit(Array.from(unitUnassignSel));
@@ -259,13 +311,17 @@ export const CurrentImagesStep = ({
   };
 
   const enterPropReorder = () => {
-    const sorted = [...propertyImages].sort((a, b) => a.display_order - b.display_order);
+    const sorted = [...propertyImages].sort(
+      (a, b) => a.display_order - b.display_order,
+    );
     setPropOrderItems(sorted);
     setPropReorderMode(true);
   };
 
   const enterUnitReorder = () => {
-    const sorted = [...unitImages].sort((a, b) => a.display_order - b.display_order);
+    const sorted = [...unitImages].sort(
+      (a, b) => a.display_order - b.display_order,
+    );
     setUnitOrderItems(sorted);
     setUnitReorderMode(true);
   };
@@ -274,10 +330,16 @@ export const CurrentImagesStep = ({
 
   return (
     <Box>
-
       {/* ══ PROPERTY IMAGES ══════════════════════════════════════════════════ */}
 
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1.5 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          mb: 1.5,
+        }}
+      >
         <Typography variant="subtitle2" fontWeight={700}>
           Current Property Images
         </Typography>
@@ -288,7 +350,9 @@ export const CurrentImagesStep = ({
               variant={propReorderMode ? "contained" : "outlined"}
               color="primary"
               startIcon={<DragIcon />}
-              onClick={() => propReorderMode ? setPropReorderMode(false) : enterPropReorder()}
+              onClick={() =>
+                propReorderMode ? setPropReorderMode(false) : enterPropReorder()
+              }
               sx={{ borderRadius: 0.2 }}
             >
               {propReorderMode ? "Cancel" : "Reorder"}
@@ -300,7 +364,10 @@ export const CurrentImagesStep = ({
               variant={propUnassignMode ? "contained" : "outlined"}
               color="error"
               startIcon={<DeleteSweepIcon />}
-              onClick={() => { setPropUnassignMode((v) => !v); setPropUnassignSel(new Set()); }}
+              onClick={() => {
+                setPropUnassignMode((v) => !v);
+                setPropUnassignSel(new Set());
+              }}
               sx={{ borderRadius: 0.2 }}
             >
               {propUnassignMode ? "Cancel" : "Bulk Remove"}
@@ -322,7 +389,9 @@ export const CurrentImagesStep = ({
               const { active, over } = event;
               if (over && active.id !== over.id) {
                 setPropOrderItems((items) => {
-                  const oldIdx = items.findIndex((i) => i.image_id === active.id);
+                  const oldIdx = items.findIndex(
+                    (i) => i.image_id === active.id,
+                  );
                   const newIdx = items.findIndex((i) => i.image_id === over.id);
                   return arrayMove(items, oldIdx, newIdx);
                 });
@@ -335,7 +404,9 @@ export const CurrentImagesStep = ({
             >
               <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
                 {propOrderItems.map((pi) =>
-                  pi.image ? <SortablePropCard key={pi.image_id} pi={pi} /> : null,
+                  pi.image ? (
+                    <SortablePropCard key={pi.image_id} pi={pi} />
+                  ) : null,
                 )}
               </Box>
             </SortableContext>
@@ -361,7 +432,11 @@ export const CurrentImagesStep = ({
               Drag to rearrange · {propOrderItems.length} images
             </Typography>
             <Box sx={{ display: "flex", gap: 1 }}>
-              <Button size="small" onClick={() => setPropReorderMode(false)} sx={{ borderRadius: 0.2 }}>
+              <Button
+                size="small"
+                onClick={() => setPropReorderMode(false)}
+                sx={{ borderRadius: 0.2 }}
+              >
                 Cancel
               </Button>
               <Button
@@ -369,7 +444,11 @@ export const CurrentImagesStep = ({
                 size="small"
                 onClick={handleSavePropOrder}
                 disabled={savingPropOrder}
-                startIcon={savingPropOrder ? <CircularProgress size={14} color="inherit" /> : undefined}
+                startIcon={
+                  savingPropOrder ? (
+                    <CircularProgress size={14} color="inherit" />
+                  ) : undefined
+                }
                 sx={{ borderRadius: 0.2, fontWeight: 700 }}
               >
                 {savingPropOrder ? "Saving..." : "Save Order"}
@@ -396,7 +475,9 @@ export const CurrentImagesStep = ({
                       if (!propUnassignMode) return;
                       setPropUnassignSel((prev) => {
                         const n = new Set(prev);
-                        n.has(pi.image_id) ? n.delete(pi.image_id) : n.add(pi.image_id);
+                        n.has(pi.image_id)
+                          ? n.delete(pi.image_id)
+                          : n.add(pi.image_id);
                         return n;
                       });
                     }}
@@ -404,8 +485,13 @@ export const CurrentImagesStep = ({
                       position: "relative",
                       width: 400,
                       cursor: propUnassignMode ? "pointer" : "default",
-                      opacity: removing === pi.image_id || togglingImg === pi.image_id ? 0.4 : 1,
-                      outline: propUnassignSel.has(pi.image_id) ? "2px solid" : "none",
+                      opacity:
+                        removing === pi.image_id || togglingImg === pi.image_id
+                          ? 0.4
+                          : 1,
+                      outline: propUnassignSel.has(pi.image_id)
+                        ? "2px solid"
+                        : "none",
                       outlineColor: "error.main",
                       borderRadius: 0.2,
                       transition: "opacity 0.15s, outline 0.1s",
@@ -414,12 +500,31 @@ export const CurrentImagesStep = ({
                     <Box
                       component="img"
                       src={pi.image.image_url}
-                      sx={{ width: 400, height: 100, objectFit: "cover", borderRadius: 0.2 }}
+                      sx={{
+                        width: 400,
+                        height: 100,
+                        objectFit: "cover",
+                        borderRadius: 0.2,
+                      }}
                     />
 
-                    <Box sx={{ position: "absolute", top: 2, left: 2, display: "flex", flexDirection: "column", gap: 0.25 }}>
+                    <Box
+                      sx={{
+                        position: "absolute",
+                        top: 2,
+                        left: 2,
+                        display: "flex",
+                        flexDirection: "column",
+                        gap: 0.25,
+                      }}
+                    >
                       {propUnassignSel.has(pi.image_id) && (
-                        <Chip label="✕ Remove" size="small" color="error" sx={{ fontSize: 8, height: 14 }} />
+                        <Chip
+                          label="✕ Remove"
+                          size="small"
+                          color="error"
+                          sx={{ fontSize: 8, height: 14 }}
+                        />
                       )}
                       {!propUnassignMode && (
                         <Box
@@ -436,26 +541,68 @@ export const CurrentImagesStep = ({
                         >
                           <FormControlLabel
                             sx={{ m: 0 }}
-                            label={<Typography sx={{ fontSize: 9, color: "#fff", lineHeight: 1 }}>Banner</Typography>}
+                            label={
+                              <Typography
+                                sx={{
+                                  fontSize: 9,
+                                  color: "#fff",
+                                  lineHeight: 1,
+                                }}
+                              >
+                                Banner
+                              </Typography>
+                            }
                             control={
                               <Switch
+                                color="info"
                                 size="small"
-                                checked={(propImageFlags.get(pi.image_id)?.is_banner_image ?? pi.is_banner_image) === "true"}
+                                checked={
+                                  (propImageFlags.get(pi.image_id)
+                                    ?.is_banner_image ?? pi.is_banner_image) ===
+                                  "true"
+                                }
                                 disabled={togglingImg === pi.image_id}
-                                onChange={(e) => onTogglePropFlag(pi.image_id, "is_banner_image", e.target.checked)}
+                                onChange={(e) =>
+                                  onTogglePropFlag(
+                                    pi.image_id,
+                                    "is_banner_image",
+                                    e.target.checked,
+                                  )
+                                }
                                 sx={{ transform: "scale(0.7)", ml: -0.5 }}
                               />
                             }
                           />
                           <FormControlLabel
                             sx={{ m: 0 }}
-                            label={<Typography sx={{ fontSize: 9, color: "#fff", lineHeight: 1 }}>Carousel</Typography>}
+                            label={
+                              <Typography
+                                sx={{
+                                  fontSize: 9,
+                                  color: "#fff",
+                                  lineHeight: 1,
+                                }}
+                              >
+                                Carousel
+                              </Typography>
+                            }
                             control={
                               <Switch
+                                color="info"
                                 size="small"
-                                checked={(propImageFlags.get(pi.image_id)?.is_carousel_image ?? pi.is_carousel_image) === "true"}
+                                checked={
+                                  (propImageFlags.get(pi.image_id)
+                                    ?.is_carousel_image ??
+                                    pi.is_carousel_image) === "true"
+                                }
                                 disabled={togglingImg === pi.image_id}
-                                onChange={(e) => onTogglePropFlag(pi.image_id, "is_carousel_image", e.target.checked)}
+                                onChange={(e) =>
+                                  onTogglePropFlag(
+                                    pi.image_id,
+                                    "is_carousel_image",
+                                    e.target.checked,
+                                  )
+                                }
                                 sx={{ transform: "scale(0.7)", ml: -0.5 }}
                               />
                             }
@@ -480,12 +627,20 @@ export const CurrentImagesStep = ({
                           height: 18,
                         }}
                       >
-                        {removing === pi.image_id
-                          ? <CircularProgress size={10} color="inherit" />
-                          : <DeleteIcon fontSize={11} />}
+                        {removing === pi.image_id ? (
+                          <CircularProgress size={10} color="inherit" />
+                        ) : (
+                          <DeleteIcon fontSize={11} />
+                        )}
                       </IconButton>
                     )}
-                    <Typography variant="caption" color="text.secondary" display="block" noWrap sx={{ fontSize: 9 }}>
+                    <Typography
+                      variant="caption"
+                      color="text.secondary"
+                      display="block"
+                      noWrap
+                      sx={{ fontSize: 9 }}
+                    >
                       Order: {pi.display_order}
                     </Typography>
                   </Box>
@@ -517,10 +672,15 @@ export const CurrentImagesStep = ({
               }}
             >
               <Typography variant="body2" fontWeight={700}>
-                {propUnassignSel.size} image{propUnassignSel.size > 1 ? "s" : ""} selected
+                {propUnassignSel.size} image
+                {propUnassignSel.size > 1 ? "s" : ""} selected
               </Typography>
               <Box sx={{ display: "flex", gap: 1 }}>
-                <Button size="small" onClick={() => setPropUnassignSel(new Set())} sx={{ borderRadius: 0.2 }}>
+                <Button
+                  size="small"
+                  onClick={() => setPropUnassignSel(new Set())}
+                  sx={{ borderRadius: 0.2 }}
+                >
                   Clear
                 </Button>
                 <Button
@@ -530,9 +690,11 @@ export const CurrentImagesStep = ({
                   onClick={handleBulkUnassignProp}
                   disabled={bulkUnassigningProp}
                   startIcon={
-                    bulkUnassigningProp
-                      ? <CircularProgress size={14} color="inherit" />
-                      : <DeleteSweepIcon />
+                    bulkUnassigningProp ? (
+                      <CircularProgress size={14} color="inherit" />
+                    ) : (
+                      <DeleteSweepIcon />
+                    )
                   }
                   sx={{ borderRadius: 0.2, fontWeight: 700 }}
                 >
@@ -546,7 +708,14 @@ export const CurrentImagesStep = ({
 
       {/* ══ UNIT IMAGES ══════════════════════════════════════════════════════ */}
 
-      <Box sx={{ display: "flex", alignItems: "center", justifyContent: "space-between", mb: 1 }}>
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between",
+          mb: 1,
+        }}
+      >
         <Typography variant="subtitle2" fontWeight={700}>
           Current Unit Images
         </Typography>
@@ -557,7 +726,9 @@ export const CurrentImagesStep = ({
               variant={unitReorderMode ? "contained" : "outlined"}
               color="primary"
               startIcon={<DragIcon />}
-              onClick={() => unitReorderMode ? setUnitReorderMode(false) : enterUnitReorder()}
+              onClick={() =>
+                unitReorderMode ? setUnitReorderMode(false) : enterUnitReorder()
+              }
               sx={{ borderRadius: 0.2 }}
             >
               {unitReorderMode ? "Cancel" : "Reorder"}
@@ -569,7 +740,10 @@ export const CurrentImagesStep = ({
               variant={unitUnassignMode ? "contained" : "outlined"}
               color="error"
               startIcon={<DeleteSweepIcon />}
-              onClick={() => { setUnitUnassignMode((v) => !v); setUnitUnassignSel(new Set()); }}
+              onClick={() => {
+                setUnitUnassignMode((v) => !v);
+                setUnitUnassignSel(new Set());
+              }}
               sx={{ borderRadius: 0.2 }}
             >
               {unitUnassignMode ? "Cancel" : "Bulk Remove"}
@@ -619,8 +793,12 @@ export const CurrentImagesStep = ({
                   const { active, over } = event;
                   if (over && active.id !== over.id) {
                     setUnitOrderItems((items) => {
-                      const oldIdx = items.findIndex((i) => i.image_id === active.id);
-                      const newIdx = items.findIndex((i) => i.image_id === over.id);
+                      const oldIdx = items.findIndex(
+                        (i) => i.image_id === active.id,
+                      );
+                      const newIdx = items.findIndex(
+                        (i) => i.image_id === over.id,
+                      );
                       return arrayMove(items, oldIdx, newIdx);
                     });
                   }
@@ -630,9 +808,13 @@ export const CurrentImagesStep = ({
                   items={unitOrderItems.map((i) => i.image_id)}
                   strategy={rectSortingStrategy}
                 >
-                  <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mb: 2 }}>
+                  <Box
+                    sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, mb: 2 }}
+                  >
                     {unitOrderItems.map((ui) =>
-                      ui.image ? <SortableUnitCard key={ui.image_id} ui={ui} /> : null,
+                      ui.image ? (
+                        <SortableUnitCard key={ui.image_id} ui={ui} />
+                      ) : null,
                     )}
                   </Box>
                 </SortableContext>
@@ -658,7 +840,11 @@ export const CurrentImagesStep = ({
                   Drag to rearrange · {unitOrderItems.length} images
                 </Typography>
                 <Box sx={{ display: "flex", gap: 1 }}>
-                  <Button size="small" onClick={() => setUnitReorderMode(false)} sx={{ borderRadius: 0.2 }}>
+                  <Button
+                    size="small"
+                    onClick={() => setUnitReorderMode(false)}
+                    sx={{ borderRadius: 0.2 }}
+                  >
                     Cancel
                   </Button>
                   <Button
@@ -666,7 +852,11 @@ export const CurrentImagesStep = ({
                     size="small"
                     onClick={handleSaveUnitOrder}
                     disabled={savingUnitOrder}
-                    startIcon={savingUnitOrder ? <CircularProgress size={14} color="inherit" /> : undefined}
+                    startIcon={
+                      savingUnitOrder ? (
+                        <CircularProgress size={14} color="inherit" />
+                      ) : undefined
+                    }
                     sx={{ borderRadius: 0.2, fontWeight: 700 }}
                   >
                     {savingUnitOrder ? "Saving..." : "Save Order"}
@@ -687,7 +877,9 @@ export const CurrentImagesStep = ({
                           if (!unitUnassignMode) return;
                           setUnitUnassignSel((prev) => {
                             const n = new Set(prev);
-                            n.has(ui.image_id) ? n.delete(ui.image_id) : n.add(ui.image_id);
+                            n.has(ui.image_id)
+                              ? n.delete(ui.image_id)
+                              : n.add(ui.image_id);
                             return n;
                           });
                         }}
@@ -695,8 +887,14 @@ export const CurrentImagesStep = ({
                           position: "relative",
                           width: 120,
                           cursor: unitUnassignMode ? "pointer" : "default",
-                          opacity: removing === ui.image_id || togglingImg === ui.image_id ? 0.4 : 1,
-                          outline: unitUnassignSel.has(ui.image_id) ? "2px solid" : "none",
+                          opacity:
+                            removing === ui.image_id ||
+                            togglingImg === ui.image_id
+                              ? 0.4
+                              : 1,
+                          outline: unitUnassignSel.has(ui.image_id)
+                            ? "2px solid"
+                            : "none",
                           outlineColor: "error.main",
                           borderRadius: 0.2,
                           transition: "opacity 0.15s, outline 0.1s",
@@ -705,26 +903,71 @@ export const CurrentImagesStep = ({
                         <Box
                           component="img"
                           src={ui.image.image_url}
-                          sx={{ width: 120, height: 80, objectFit: "cover", borderRadius: 0.2 }}
+                          sx={{
+                            width: 120,
+                            height: 80,
+                            objectFit: "cover",
+                            borderRadius: 0.2,
+                          }}
                         />
-                        <Box sx={{ position: "absolute", top: 2, left: 2, display: "flex", flexDirection: "column", gap: 0.25 }}>
+                        <Box
+                          sx={{
+                            position: "absolute",
+                            top: 2,
+                            left: 2,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: 0.25,
+                          }}
+                        >
                           {unitUnassignSel.has(ui.image_id) && (
-                            <Chip label="✕" size="small" color="error" sx={{ fontSize: 8, height: 14 }} />
+                            <Chip
+                              label="✕"
+                              size="small"
+                              color="error"
+                              sx={{ fontSize: 8, height: 14 }}
+                            />
                           )}
                           {!unitUnassignMode && (
                             <Box
                               onClick={(e) => e.stopPropagation()}
-                              sx={{ bgcolor: "rgba(0,0,0,0.55)", borderRadius: 0.5, px: 0.5, py: 0.25 }}
+                              sx={{
+                                bgcolor: "rgba(0,0,0,0.55)",
+                                borderRadius: 0.5,
+                                px: 0.5,
+                                py: 0.25,
+                              }}
                             >
                               <FormControlLabel
                                 sx={{ m: 0 }}
-                                label={<Typography sx={{ fontSize: 9, color: "#fff", lineHeight: 1 }}>Banner</Typography>}
+                                label={
+                                  <Typography
+                                    sx={{
+                                      fontSize: 9,
+                                      color: "#fff",
+                                      lineHeight: 1,
+                                    }}
+                                  >
+                                    Banner
+                                  </Typography>
+                                }
                                 control={
                                   <Switch
                                     size="small"
-                                    checked={(unitImageFlags.get(ui.image_id)?.is_banner_image ?? ui.is_banner_image) === "true"}
+                                    color="info"
+                                    checked={
+                                      (unitImageFlags.get(ui.image_id)
+                                        ?.is_banner_image ??
+                                        ui.is_banner_image) === "true"
+                                    }
                                     disabled={togglingImg === ui.image_id}
-                                    onChange={(e) => onToggleUnitFlag(ui.image_id, "is_banner_image", e.target.checked)}
+                                    onChange={(e) =>
+                                      onToggleUnitFlag(
+                                        ui.image_id,
+                                        "is_banner_image",
+                                        e.target.checked,
+                                      )
+                                    }
                                     sx={{ transform: "scale(0.7)", ml: -0.5 }}
                                   />
                                 }
@@ -749,12 +992,20 @@ export const CurrentImagesStep = ({
                               height: 20,
                             }}
                           >
-                            {removing === ui.image_id
-                              ? <CircularProgress size={10} color="inherit" />
-                              : <DeleteIcon fontSize={18} />}
+                            {removing === ui.image_id ? (
+                              <CircularProgress size={10} color="inherit" />
+                            ) : (
+                              <DeleteIcon fontSize={18} />
+                            )}
                           </IconButton>
                         )}
-                        <Typography variant="caption" color="text.secondary" display="block" noWrap sx={{ fontSize: 9 }}>
+                        <Typography
+                          variant="caption"
+                          color="text.secondary"
+                          display="block"
+                          noWrap
+                          sx={{ fontSize: 9 }}
+                        >
                           Order: {ui.display_order}
                         </Typography>
                       </Box>
@@ -781,10 +1032,15 @@ export const CurrentImagesStep = ({
                   }}
                 >
                   <Typography variant="body2" fontWeight={700}>
-                    {unitUnassignSel.size} image{unitUnassignSel.size > 1 ? "s" : ""} selected
+                    {unitUnassignSel.size} image
+                    {unitUnassignSel.size > 1 ? "s" : ""} selected
                   </Typography>
                   <Box sx={{ display: "flex", gap: 1 }}>
-                    <Button size="small" onClick={() => setUnitUnassignSel(new Set())} sx={{ borderRadius: 0.2 }}>
+                    <Button
+                      size="small"
+                      onClick={() => setUnitUnassignSel(new Set())}
+                      sx={{ borderRadius: 0.2 }}
+                    >
                       Clear
                     </Button>
                     <Button
@@ -794,9 +1050,11 @@ export const CurrentImagesStep = ({
                       onClick={handleBulkUnassignUnit}
                       disabled={bulkUnassigningUnit}
                       startIcon={
-                        bulkUnassigningUnit
-                          ? <CircularProgress size={14} color="inherit" />
-                          : <DeleteSweepIcon />
+                        bulkUnassigningUnit ? (
+                          <CircularProgress size={14} color="inherit" />
+                        ) : (
+                          <DeleteSweepIcon />
+                        )
                       }
                       sx={{ borderRadius: 0.2, fontWeight: 700 }}
                     >
