@@ -1,3 +1,4 @@
+import GallerySectionDTO from "./GallerySectionDTO";
 import UnitImageDTO from "./UnitImageDTO";
 import UnitPricingDTO from "./UnitPricingDTO";
 import { UnitType } from "./enums/UnitType";
@@ -23,4 +24,5 @@ export default interface UnitDTO {
   images: UnitImageDTO[];
   pricing: UnitPricingDTO | null;
   vbs_commission: number;
+  gallerySections: GallerySectionDTO[];
 }

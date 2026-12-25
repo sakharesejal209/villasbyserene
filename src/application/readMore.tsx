@@ -25,7 +25,13 @@ type ReadMorePropType = {
 };
 
 export default function ReadMore(props: Readonly<ReadMorePropType>) {
-  const { text, maxLength = 120, textVariant = "body1", className, fontFamily } = props;
+  const {
+    text,
+    maxLength = 250,
+    textVariant = "body1",
+    className,
+    fontFamily,
+  } = props;
   const [isExpanded, setIsExpanded] = useState(false);
 
   const toggleReadMore = () => {
@@ -34,22 +40,27 @@ export default function ReadMore(props: Readonly<ReadMorePropType>) {
 
   return (
     <div>
-      <Typography variant={textVariant} sx={{fontFamily: `${fontFamily}` || 'inherit'}} className={className}>
+      <Typography
+        variant={textVariant}
+        sx={{ fontFamily: `${fontFamily}` || "inherit" }}
+        className={className}
+      >
         {isExpanded
           ? text
           : text.slice(0, maxLength) + (text.length > maxLength ? "..." : "")}
+        {text.length > maxLength && (
+          <Button
+            className="font-semibold!"
+            variant="text"
+            sx={{ marginLeft: 1, paddingX: 0, display: "inline-block", textDecoration: 'underline' }}
+            // color="info"
+            // size="small"
+            onClick={toggleReadMore}
+          >
+            {isExpanded ? "Read Less" : "Read More"}
+          </Button>
+        )}
       </Typography>
-      {text.length > maxLength && (
-        <Button
-        className="!font-bold"
-          variant="text"
-          // color="info"
-          // size="small"
-          onClick={toggleReadMore}
-        >
-          {isExpanded ? "Read Less" : "Read More"}
-        </Button>
-      )}
     </div>
   );
 }

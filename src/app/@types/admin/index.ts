@@ -6,3 +6,7 @@ export type { default as PropertyForm } from "./formdata/PropertyForm.dto";
 export type { default as PoolImage } from "./formdata/PoolImage.dto";
 export type { default as ImageCategory } from "./formdata/ImageCategory.dto";
 export type { default as ImageSelection } from "./formdata/ImageSelection.dto";
+export type { default as AdminGallerySectionDTO } from "./dto/AdminGallerySectionDTO";
+export type { default as AdminGalleryDTO } from "./dto/AdminGalleryDTO";
+export type { default as AdminGalleryImageDTO } from "./dto/AdminGalleryImageDTO";
+export type { default as SaveGalleryDTO } from "./dto/SaveGalleryDTO";

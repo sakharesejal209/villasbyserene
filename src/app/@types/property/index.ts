@@ -28,6 +28,7 @@ export type { default as MasterHouseRuleDTO } from "./MasterHouseRuleDTO";
 export type { default as SelectedRuleDTO } from "./SelectedRuleDTO";
 export type { default as MasterThemeDTO } from "./MasterThemeDTO";
 export type { default as SelectedThemeDTO } from "./SelectedThemeDTO";
+export type { default as GallerySectionDTO } from "./GallerySectionDTO";
 
 export { AccommodationType } from "./enums/AccommodationType";
 export { UnitType } from "./enums/UnitType";

@@ -8,8 +8,8 @@ import {
   useRef,
   useState,
 } from "react";
-import { Controller, useForm, useWatch } from "react-hook-form";
-import { useParams, useRouter } from "next/navigation";
+import { Controller, useForm } from "react-hook-form";
+import { useRouter } from "next/navigation";
 import dayjs, { Dayjs } from "dayjs";
 import {
   Autocomplete,
@@ -26,7 +26,6 @@ import {
   ToggleButtonGroup,
   Typography,
   useMediaQuery,
-  useTheme,
 } from "@mui/material";
 
 import { IoClose as CloseOutlined } from "react-icons/io5";

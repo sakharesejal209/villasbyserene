@@ -7,9 +7,6 @@ import {
   Button,
   Card,
   Chip,
-  Dialog,
-  DialogContent,
-  DialogTitle,
   Divider,
   Drawer,
   IconButton,
@@ -26,7 +23,6 @@ import {
   IoArrowForwardOutline as ArrowRight,
   IoLocationOutline as PinIcon,
   IoArrowBackOutline,
-  IoCloseOutline as CloseIcon,
 } from "react-icons/io5";
 import {
   PiBathtub as ShowerIcon,
@@ -39,11 +35,16 @@ import { SwiperSlide } from "swiper/react";
 import { Carousel, ReadMore } from "@/application/default";
 import amenityIconMap from "@/lib/amenity-icon-config/amenityIconConfig";
 import { getAccomodation } from "../stays/stays";
-import ImageGallery from "./ImageGallery";
+import PropertyGalleryDrawer from "./PropertyGalleryDrawer";
 import CancellationPolicy from "../cancellation-policy/CancellationPolicy";
 import BookingWidget, { WidgetState } from "./BookingWidget";
 import dayjs from "dayjs";
-import { BookingType, PropertyDetailDTO } from "@/app/@types";
+import {
+  BookingType,
+  GallerySectionDTO,
+  ImageDTO,
+  PropertyDetailDTO,
+} from "@/app/@types";
 import { useSearchParams } from "next/navigation";
 import DraggableWhatsApp from "./DraggableWhatsApp";
 import { track } from "@/lib/metaPixel";
@@ -57,10 +58,6 @@ type PropertyPropType = {
   checkIn?: string;
   checkOut?: string;
   guests?: number;
-};
-
-type UnitImagesMap = {
-  [unitType: string]: { src: string; alt: string; category: string | null }[];
 };
 
 // ── Constants ──────────────────────────────────────────────────────
@@ -78,6 +75,25 @@ const TABS = [
   { id: "nearby", label: "Nearby" },
   { id: "location", label: "Location" },
 ] as const;
+
+// NEW: used when the API sends no categorised sections (older backend, or no
+// category data yet): the gallery shows all photos in one block
+const singleSection = (
+  images: (ImageDTO | null | undefined)[],
+): GallerySectionDTO[] => {
+  const list = images.filter((i): i is ImageDTO => !!i);
+  return list.length
+    ? [
+        {
+          categoryId: null,
+          categoryName: "Photos",
+          description: null,
+          displayOrder: 0,
+          images: list,
+        },
+      ]
+    : [];
+};
 
 // ── Sub-components ─────────────────────────────────────────────────
 
@@ -140,20 +156,33 @@ const Property: FC<PropertyPropType> = ({
     [propertyImages, propertyDetails.name],
   );
 
-  const unitGalleryImages = useMemo(
+  // NEW: category sections for the photo drawers
+  const propertySections = useMemo(
     () =>
-      propertyDetails.unit_groups.reduce<UnitImagesMap>((acc, group) => {
-        acc[group.unit_type] = [...group.display_unit.images]
-          .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
-          .map((img) => ({
-            src: img.image?.image_url ?? "",
-            alt: img.image?.image_alt ?? "unit image",
-            category: img.image?.category_name ?? null,
-          }));
-        return acc;
-      }, {}),
-    [propertyDetails.unit_groups],
+      propertyDetails.gallerySections?.length
+        ? propertyDetails.gallerySections
+        : singleSection(
+            [...propertyImages]
+              .sort((a, b) => a.display_order - b.display_order)
+              .map((e) => e.image),
+          ),
+    [propertyDetails.gallerySections, propertyImages],
   );
+
+  const activeUnitGroup = propertyDetails.unit_groups.find(
+    (g) => g.unit_type === selectedUnit,
+  );
+  const unitSections = useMemo(() => {
+    const unit = activeUnitGroup?.display_unit;
+    if (!unit) return [];
+    return unit.gallerySections?.length
+      ? unit.gallerySections
+      : singleSection(
+          [...unit.images]
+            .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+            .map((e) => e.image),
+        );
+  }, [activeUnitGroup]);
 
   // ── Answer-first summary + FAQ (plain text for Google & AI) ────
   const hasPool = propertyDetails.unit_groups.some(
@@ -1021,81 +1050,23 @@ const Property: FC<PropertyPropType> = ({
         </div>
       </Paper>
 
-      {/* ── Gallery dialog ── */}
-      <Dialog
+      {/* ── Photo drawers ── */}
+      <PropertyGalleryDrawer
         open={openGallery}
         onClose={() => setOpenGallery(false)}
-        fullScreen
-        slotProps={{
-          paper: {
-            sx: {
-              width: { xs: "90vw", md: "65vw" },
-              maxHeight: "95vh",
-              borderRadius: 2,
-              backgroundImage: "none",
-            },
-          },
-        }}
-      >
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            py: 1,
-            px: 2,
-          }}
-        >
-          <Typography variant="subtitle1" fontWeight={600}>
-            Photos
-          </Typography>
-          <IconButton size="small" onClick={() => setOpenGallery(false)}>
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent sx={{ p: 1 }}>
-          {galleryImages && <ImageGallery images={galleryImages} />}
-        </DialogContent>
-      </Dialog>
-
-      {/* ── Unit gallery dialog ── */}
-      <Dialog
+        title={propertyDetails.name}
+        sections={propertySections}
+      />
+      <PropertyGalleryDrawer
         open={openUnitGallery}
         onClose={() => setOpenUnitGallery(false)}
-        fullScreen
-        slotProps={{
-          paper: {
-            sx: {
-              width: { xs: "95vw", md: "80vw" },
-              maxHeight: "96vh",
-              borderRadius: 2,
-              backgroundImage: "none",
-            },
-          },
-        }}
-      >
-        <DialogTitle
-          sx={{
-            display: "flex",
-            justifyContent: "space-between",
-            alignItems: "center",
-            py: 1,
-            px: 2,
-          }}
-        >
-          <Typography variant="subtitle1" fontWeight={600}>
-            Photos
-          </Typography>
-          <IconButton size="small" onClick={() => setOpenUnitGallery(false)}>
-            <CloseIcon />
-          </IconButton>
-        </DialogTitle>
-        <DialogContent sx={{ p: 1 }}>
-          {unitGalleryImages && selectedUnit && (
-            <ImageGallery images={unitGalleryImages[selectedUnit]} />
-          )}
-        </DialogContent>
-      </Dialog>
+        title={
+          activeUnitGroup?.display_unit.title ??
+          activeUnitGroup?.type_label ??
+          "Photos"
+        }
+        sections={unitSections}
+      />
 
       {/* ── Mobile booking drawer ── */}
       <Drawer
