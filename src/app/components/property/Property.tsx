@@ -362,7 +362,7 @@ const Property: FC<PropertyPropType> = ({
       {/* ── Hero ── */}
       <div className="relative container mt-10">
         {/* Desktop 5-panel grid */}
-        <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-1.5 h-120 rounded-xl overflow-hidden">
+        <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-1.5 h-100 rounded-xl overflow-hidden">
           <button
             className="col-span-2 row-span-2 relative overflow-hidden group"
             onClick={() => setOpenGallery(true)}
@@ -514,9 +514,7 @@ const Property: FC<PropertyPropType> = ({
                     borderRadius: "10px 10px 0 0",
                     transition: "color 0.15s, background-color 0.15s",
                     bgcolor: isActive ? "primary.main" : "background.default",
-                    color: isActive
-                      ? "background.default"
-                      : "text.secondary",
+                    color: isActive ? "background.default" : "text.secondary",
                     "&:hover": {
                       color: isActive ? "background.default" : "text.primary",
                     },
@@ -588,8 +586,8 @@ const Property: FC<PropertyPropType> = ({
                         fill
                         className="object-cover transition-transform duration-500 group-hover:scale-105"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity flex items-end justify-end p-3">
-                        <span className="text-white text-xs font-medium flex items-center gap-1">
+                      <div className="absolute cursor-pointer inset-0 bg-linear-to-t from-black/30 to-transparent transition-opacity flex items-end justify-end p-3">
+                        <span className="text-white text-xs bg-linear-to-t from-black/50 to-black/50 p-1 rounded-xl flex items-center gap-1">
                           See all <ArrowRight size={12} />
                         </span>
                       </div>
@@ -817,7 +815,7 @@ const Property: FC<PropertyPropType> = ({
                   >
                     <>
                       {nearby.map((item) => (
-                        <SwiperSlide key={item.attraction_id}>
+                        <SwiperSlide className="py-1" key={item.attraction_id}>
                           <Card className="overflow-hidden">
                             <div
                               className="relative"

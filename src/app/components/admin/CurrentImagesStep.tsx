@@ -101,7 +101,7 @@ const SortablePropCard = ({ pi }: SortablePropCardProps) => {
       <Box
         component="img"
         src={pi.image!.image_url}
-        sx={{ width: 400, height: 100, objectFit: "cover", borderRadius: 0.2 }}
+        sx={{ width: 400, height: 200, objectFit: "cover", borderRadius: 0.2 }}
       />
       <Typography
         variant="caption"
@@ -142,7 +142,7 @@ const SortableUnitCard = ({ ui }: SortableUnitCardProps) => {
       }}
       sx={{
         position: "relative",
-        width: 120,
+        width: 140,
         outline: "2px solid",
         outlineColor: "primary.main",
         borderRadius: 0.2,
@@ -169,7 +169,7 @@ const SortableUnitCard = ({ ui }: SortableUnitCardProps) => {
       <Box
         component="img"
         src={ui.image!.image_url}
-        sx={{ width: 120, height: 80, objectFit: "cover", borderRadius: 0.2 }}
+        sx={{ width: 140, height: 100, objectFit: "cover", borderRadius: 0.2 }}
       />
       <Typography
         variant="caption"
@@ -502,7 +502,7 @@ export const CurrentImagesStep = ({
                       src={pi.image.image_url}
                       sx={{
                         width: 400,
-                        height: 100,
+                        height: 180,
                         objectFit: "cover",
                         borderRadius: 0.2,
                       }}
@@ -867,7 +867,7 @@ export const CurrentImagesStep = ({
           ) : (
             /* ── Normal unit images grid ── */
             <>
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5 }}>
+              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1.5, width: '100%' }}>
                 {unitImages.map(
                   (ui) =>
                     ui.image && (
@@ -885,7 +885,7 @@ export const CurrentImagesStep = ({
                         }}
                         sx={{
                           position: "relative",
-                          width: 120,
+                          width: 230,
                           cursor: unitUnassignMode ? "pointer" : "default",
                           opacity:
                             removing === ui.image_id ||
@@ -904,8 +904,8 @@ export const CurrentImagesStep = ({
                           component="img"
                           src={ui.image.image_url}
                           sx={{
-                            width: 120,
-                            height: 80,
+                            width: 230,
+                            height: 150,
                             objectFit: "cover",
                             borderRadius: 0.2,
                           }}
