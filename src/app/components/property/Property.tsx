@@ -49,7 +49,7 @@ import { useSearchParams } from "next/navigation";
 import DraggableWhatsApp from "./DraggableWhatsApp";
 import { track } from "@/lib/metaPixel";
 import { getLatLngFromEmbed } from "@/lib/map-embed";
-import BgImg from "../../../../public/assets/booking-widget-bg-img.webp";
+// import BgImg from "../../../../public/assets/booking-widget-bg-img.webp";
 
 // ── Types ──────────────────────────────────────────────────────────
 
@@ -385,10 +385,34 @@ const Property: FC<PropertyPropType> = ({
       : []),
   ];
 
+  const WIDGET_BG = {
+    light: {
+      image: "/assets/property-bg-light.webp",
+      overlay: "rgba(255, 255, 255, 0)",
+    },
+    dark: {
+      image: "/assets/property-bg-dark.webp",
+      overlay: "rgba(18, 18, 18, 0)",
+    },
+  } as const;
+
   // ── Render ─────────────────────────────────────────────────────
   return (
-    <section>
+    <section className="relative">
       {/* ── Hero ── */}
+      <Box
+        sx={{
+          backgroundImage: `linear-gradient(${WIDGET_BG[theme.palette.mode].overlay}, ${WIDGET_BG[theme.palette.mode].overlay}), url(${WIDGET_BG[theme.palette.mode].image})`,
+          backgroundSize: "100%",
+          backgroundPosition: "top center",
+          backgroundRepeat: "no-repeat",
+          position: "absolute",
+          width: '100%',
+          height: '520px',
+          top: 0,
+        }}
+      ></Box>
+
       <div className="relative container mt-10">
         {/* Desktop 5-panel grid */}
         <div className="hidden md:grid grid-cols-4 grid-rows-2 gap-1.5 h-100 rounded-xl overflow-hidden">
@@ -480,7 +504,7 @@ const Property: FC<PropertyPropType> = ({
         </div>
 
         {/* ── Title + location ── */}
-        <div className=" mt-4 mb-1">
+        <div className=" mt-8 mb-1">
           <Typography
             variant="h5"
             component="h1"
@@ -947,29 +971,24 @@ const Property: FC<PropertyPropType> = ({
           <div className="hidden md:block col-span-4">
             <div
               className="sticky"
-              style={{ top: `${NAVBAR_H.md + 44 + 12}px` }}
+              style={{ top: `${NAVBAR_H.md}px` }}
             >
               <Typography variant="h6">Plan Your Exclusive Escape!</Typography>
-              <Card
-                variant="elevation"
-                sx={{ borderRadius: 2, backgroundImage: BgImg }}
-              >
-                <BookingWidget
-                  propertyId={propertyDetails.property_id}
-                  propertyName={propertyDetails.name}
-                  unitGroups={propertyDetails.unit_groups}
-                  bookingType={propertyDetails.booking_type}
-                  defaultCheckIn={checkIn}
-                  defaultCheckOut={checkOut}
-                  guests={guests ? Number(guests) : undefined}
-                  onStateChange={setWidgetState}
-                />
-              </Card>
+
+              <BookingWidget
+                propertyId={propertyDetails.property_id}
+                propertyName={propertyDetails.name}
+                unitGroups={propertyDetails.unit_groups}
+                bookingType={propertyDetails.booking_type}
+                defaultCheckIn={checkIn}
+                defaultCheckOut={checkOut}
+                guests={guests ? Number(guests) : undefined}
+                onStateChange={setWidgetState}
+              />
             </div>
           </div>
         </div>
       </div>
-
       {/* ── Mobile sticky booking bar ── */}
       <Paper
         elevation={4}

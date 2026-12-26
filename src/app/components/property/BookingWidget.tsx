@@ -6,6 +6,7 @@ import dayjs, { Dayjs } from "dayjs";
 import {
   Box,
   Button,
+  Card,
   Chip,
   CircularProgress,
   Divider,
@@ -111,6 +112,22 @@ const describeCoupon = (c: AvailableCoupon): string => {
     ? `${c.discountValue}% off ${target}`
     : `₹${Number(c.discountValue).toLocaleString("en-IN")} off ${target}`;
 };
+
+// NEW: widget frame. The two images (dashed rounded card, 521 x 786) live in
+//   public/assets/booking-widget-bg-light.png
+//   public/assets/booking-widget-bg-dark.png
+// They are drawn as a 9-slice border image, not a background, so the frame
+// fits any widget height: the four corners stay as drawn and only the straight
+// dashed edges repeat. The slice numbers (px of the original image) cut it
+// exactly where the dash pattern starts and ends, so the dashes never break at
+// the joins. If you replace the images with a different design, re-measure
+// these numbers. FRAME_SCALE sets the size of the frame (1 = original size).
+const WIDGET_BG = {
+  light: "/assets/booking-widget-bg-light.png",
+  dark: "/assets/booking-widget-bg-dark.png",
+} as const;
+const FRAME_SLICE = { top: 100, right: 65, bottom: 65, left: 101 };
+const FRAME_SCALE = 0.77;
 
 interface BookingWidgetProps {
   propertyId: string;
@@ -253,17 +270,6 @@ const BookingWidget: FC<BookingWidgetProps> = ({
   >([]);
   const [blockedLoading, setBlockedLoading] = useState(false);
   const [guestAnchor, setGuestAnchor] = useState<HTMLElement | null>(null);
-  // const [couponCode, setCouponCode] = useState("");
-  // const [couponInput, setCouponInput] = useState("");
-  // const [couponStatus, setCouponStatus] = useState<
-  //   "idle" | "valid" | "invalid" | "loading"
-  // >("idle");
-  // const [couponMessage, setCouponMessage] = useState("");
-  // const [discountAmount, setDiscountAmount] = useState(0);
-  // const [discountPercent, setDiscountPercent] = useState(0);
-  // const [discountType, setDiscountType] = useState<"PERCENT" | "FLAT" | null>(
-  //   null,
-  // );
 
   // NEW: best coupon for the selected dates and what it would save at checkout
   const [offer, setOffer] = useState<{
@@ -807,12 +813,47 @@ const BookingWidget: FC<BookingWidgetProps> = ({
         : null;
 
   return (
-    <div className="md:p-5">
+    // <Card sx={{ padding: 0 }}>
+    <Box
+      className="md:p-5"
+      sx={{
+        // NEW: light and dark each get their own frame image
+        position: "relative",
+        isolation: "isolate",
+        "&::before": {
+          content: '""',
+          position: "absolute",
+          inset: 0,
+          zIndex: -1,
+          pointerEvents: "none",
+          borderStyle: "solid",
+          borderWidth: `${FRAME_SLICE.top * FRAME_SCALE}px ${FRAME_SLICE.right * FRAME_SCALE}px ${FRAME_SLICE.bottom * FRAME_SCALE}px ${FRAME_SLICE.left * FRAME_SCALE}px`,
+          borderImageSource: `url(${WIDGET_BG[theme.palette.mode]})`,
+          borderImageSlice: `${FRAME_SLICE.top} ${FRAME_SLICE.right} ${FRAME_SLICE.bottom} ${FRAME_SLICE.left} fill`,
+          borderImageRepeat: "round",
+        },
+      }}
+    >
       <Box sx={{ mb: 2.5 }}>
-        <Typography variant="subtitle2" sx={{ mb: 1 }}>
+        <Typography
+          variant="subtitle2"
+          sx={{
+            mb: 1,
+            backgroundColor:
+              theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
+          }}
+        >
           Select accommodation
         </Typography>
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
+        <Box
+          sx={{
+            display: "flex",
+            flexDirection: "column",
+            gap: 1,
+            backgroundColor:
+              theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
+          }}
+        >
           {unitGroups.map((g, idx) => {
             const selected = idx === selectedIdx;
 
@@ -963,7 +1004,14 @@ const BookingWidget: FC<BookingWidgetProps> = ({
       )}
 
       <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-        <Box sx={{ display: "flex", gap: 1 }}>
+        <Box
+          sx={{
+            display: "flex",
+            gap: 1,
+            backgroundColor:
+              theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
+          }}
+        >
           <Controller
             name="checkIn"
             control={control}
@@ -1041,7 +1089,11 @@ const BookingWidget: FC<BookingWidgetProps> = ({
           slotProps={{
             input: {
               readOnly: true,
-              style: { cursor: "pointer" },
+              style: {
+                cursor: "pointer",
+                backgroundColor:
+                  theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
+              },
               startAdornment: (
                 <PeopleIcon
                   fontSize={16}
@@ -1059,7 +1111,9 @@ const BookingWidget: FC<BookingWidgetProps> = ({
           onClose={() => setGuestAnchor(null)}
           anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
           transformOrigin={{ vertical: "top", horizontal: "left" }}
-          slotProps={{ paper: { sx: { width: 280, p: 2, borderRadius: 0.2 } } }}
+          slotProps={{
+            paper: { sx: { width: 280, p: 2, borderRadius: 0.2 } },
+          }}
         >
           <GuestRow
             label="Adults"
@@ -1200,6 +1254,8 @@ const BookingWidget: FC<BookingWidgetProps> = ({
               border: "1px solid",
               borderColor: "divider",
               overflow: "hidden",
+              backgroundColor:
+                theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
             }}
           >
             <Box sx={{ px: 1.5, py: 1, bgcolor: "action.hover" }}>
@@ -1278,7 +1334,10 @@ const BookingWidget: FC<BookingWidgetProps> = ({
                   {/* GST on property charges */}
                   {quote.commission_gst > 0 && (
                     <Box
-                      sx={{ display: "flex", justifyContent: "space-between" }}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                      }}
                     >
                       <Typography variant="body2">
                         GST on property charges
@@ -1291,7 +1350,10 @@ const BookingWidget: FC<BookingWidgetProps> = ({
 
                   {quote.cleaning_fee > 0 ? (
                     <Box
-                      sx={{ display: "flex", justifyContent: "space-between" }}
+                      sx={{
+                        display: "flex",
+                        justifyContent: "space-between",
+                      }}
                     >
                       <Typography variant="body2">Convenience fee</Typography>
                       <Typography variant="body2">
@@ -1478,7 +1540,14 @@ const BookingWidget: FC<BookingWidgetProps> = ({
 
         {/* Security deposit */}
         {hasPricing && group?.pricing && (
-          <Typography variant="caption" sx={{ textAlign: "center" }}>
+          <Typography
+            variant="caption"
+            sx={{
+              textAlign: "center",
+              backgroundColor:
+                theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
+            }}
+          >
             💡 Security deposit ₹
             {Number(group.pricing.security_deposit).toLocaleString("en-IN")}{" "}
             payable at property · fully refundable
@@ -1486,28 +1555,35 @@ const BookingWidget: FC<BookingWidgetProps> = ({
         )}
 
         {/* CTA */}
-        {hasPricing && (
-          <Button
-            variant="contained"
-            fullWidth
-            size="large"
-            onClick={handleProceedToBook}
-            disabled={
-              !quote || nights < 1 || quoteLoading || isSelectedUnitSoldOut
-            }
-            sx={{ fontWeight: 700, py: 1.25 }}
-          >
-            {quoteLoading ? (
-              <CircularProgress size={20} color="inherit" />
-            ) : isSelectedUnitSoldOut ? (
-              "Unavailable for Selected Dates"
-            ) : nights > 0 ? (
-              "Proceed to Book"
-            ) : (
-              "Select Dates to Continue"
-            )}
-          </Button>
-        )}
+        <Box
+          sx={{
+            backgroundColor:
+              theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
+          }}
+        >
+          {hasPricing && (
+            <Button
+              variant="contained"
+              fullWidth
+              size="large"
+              onClick={handleProceedToBook}
+              disabled={
+                !quote || nights < 1 || quoteLoading || isSelectedUnitSoldOut
+              }
+              sx={{ fontWeight: 700, py: 1.25 }}
+            >
+              {quoteLoading ? (
+                <CircularProgress size={20} color="inherit" />
+              ) : isSelectedUnitSoldOut ? (
+                "Unavailable for Selected Dates"
+              ) : nights > 0 ? (
+                "Proceed to Book"
+              ) : (
+                "Select Dates to Continue"
+              )}
+            </Button>
+          )}
+        </Box>
 
         <Button
           variant={hasPricing ? "outlined" : "contained"}
@@ -1532,7 +1608,8 @@ const BookingWidget: FC<BookingWidgetProps> = ({
           {hasPricing ? "Enquire on WhatsApp" : "Send Enquiry on WhatsApp"}
         </Button>
       </Box>
-    </div>
+    </Box>
+    // </Card>
   );
 };
 
