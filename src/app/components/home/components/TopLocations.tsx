@@ -52,7 +52,7 @@ export const TopLocations = () => {
                     className="relative group overflow-hidden cursor-pointer"
                     style={{ borderRadius: 15 }}
                     onClick={() =>
-                      router.push(`/stays/${item.locationId}?guests=2`)
+                      router.push(`/stays/${item.locationSlug}?guests=2`)
                     }
                   >
                     <div className="relative aspect-4/5 overflow-hidden">

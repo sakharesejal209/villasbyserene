@@ -292,7 +292,8 @@ const PropertyGalleryDrawer: FC<Props> = ({
         slotProps={{
           paper: {
             sx: {
-              height: { xs: "100dvh", md: "calc(100dvh - 32px)" },
+              height: "100dvh",
+              maxHeight: "100dvh",
               backgroundImage: "none",
               bgcolor: "background.default",
               overflow: "hidden",
@@ -316,7 +317,7 @@ const PropertyGalleryDrawer: FC<Props> = ({
             <CloseIcon />
           </IconButton>
           <Typography
-            variant="subtitle1"
+            variant="h5"
             fontWeight={600}
             noWrap
             sx={{ flex: 1, textAlign: "center", pr: 5 }}
@@ -436,7 +437,7 @@ const PropertyGalleryDrawer: FC<Props> = ({
                         <ReadMore
                           text={s.description}
                           maxLength={110}
-                        //   textVariant="body2"
+                          //   textVariant="body2"
                         />
                       </Box>
                     )}

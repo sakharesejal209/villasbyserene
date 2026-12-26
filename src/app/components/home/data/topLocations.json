@@ -1,21 +1,25 @@
 [
   {
     "locationId": "Karjat",
+    "locationSlug": "Karjat",
     "locationImg": "https://firebasestorage.googleapis.com/v0/b/villasbyserene-6a7c7.firebasestorage.app/o/sparsh-villa%2Fsparsh-villa-exterior6.webp?alt=media&token=0085db93-d058-4a5e-91fc-f47d01434d84",
     "description": "Breathtaking location with lush flora and several waterfalls"
   },
   {
     "locationId": "Pune",
+    "locationSlug": "Pune",
     "locationImg": "https://firebasestorage.googleapis.com/v0/b/villasbyserene-6a7c7.firebasestorage.app/o/shivalay-villa%2Fexterior%2FGemini_Generated_Image_216omi216omi216o-2.webp?alt=media",
     "description": "Lush green landscapes, waterfalls, ancient caves, and historical forts"
   },
   {
     "locationId": "Navi Mumbai",
+    "locationSlug": "Navi-Mumbai",
     "locationImg": "https://firebasestorage.googleapis.com/v0/b/villasbyserene-6a7c7.firebasestorage.app/o/poonam-villa%2Fpoonam-villa-exterior.webp?alt=media",
     "description": "Located at foothills of Matheran. Lush green landscapes, waterfalls"
   },
   {
     "locationId": "Udaipur",
+    "locationSlug": "Udaipur",
     "locationImg": "https://firebasestorage.googleapis.com/v0/b/villasbyserene-6a7c7.firebasestorage.app/o/coram8-villa%2Fcoram8-exterior6.webp?alt=media&token=c431026e-fadb-4e58-835f-b4f65f8e71be",
     "description": "Picturesque lakes, magnificent palaces, rich cultural heritage"
   }
