@@ -815,7 +815,7 @@ const BookingWidget: FC<BookingWidgetProps> = ({
   return (
     // <Card sx={{ padding: 0 }}>
     <Box
-      className="md:p-5"
+      className="p-5"
       sx={{
         // NEW: light and dark each get their own frame image
         position: "relative",
