@@ -123,8 +123,8 @@ const describeCoupon = (c: AvailableCoupon): string => {
 // the joins. If you replace the images with a different design, re-measure
 // these numbers. FRAME_SCALE sets the size of the frame (1 = original size).
 const WIDGET_BG = {
-  light: "/assets/booking-widget-bg-light.png",
-  dark: "/assets/booking-widget-bg-dark.png",
+  light: "/assets/booking-widget-bg-light.webp",
+  dark: "/assets/booking-widget-bg-dark.webp",
 } as const;
 const FRAME_SLICE = { top: 100, right: 65, bottom: 65, left: 101 };
 const FRAME_SCALE = 0.77;
