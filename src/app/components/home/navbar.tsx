@@ -22,8 +22,8 @@ import { FiUser } from "react-icons/fi";
 
 import { useThemeContext } from "@/context/ThemeContext";
 import Image from "next/image";
-import logoLight from "../../../../public/assets/villasbyserene-dark.webp";
-import logoDark from "../../../../public/assets/villasbyserene-light.webp";
+import logoLight from "../../../../public/assets/villasbyserene-dark.png";
+import logoDark from "../../../../public/assets/villasbyserene-light.png";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/hooks/useAuth";

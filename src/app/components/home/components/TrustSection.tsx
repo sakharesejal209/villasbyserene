@@ -11,7 +11,6 @@ import {
 import { AiOutlineClockCircle as Clock } from "react-icons/ai";
 
 import { FadeInSection } from "../home";
-import candyCane from "../../../../../public/assets/candy-cane-strip.png";
 import Image from "next/image";
 
 const cards = [
@@ -82,7 +81,7 @@ const TrustCard = ({
             mx: "auto",
             mb: 2,
             fontSize: 24,
-            bgcolor: alpha(theme.palette.primary.main, 0.1)
+            bgcolor: alpha(theme.palette.primary.main, 0.1),
           }}
         >
           <Icon />
@@ -114,13 +113,7 @@ export const TrustSection = () => {
           overflow: "hidden",
           alignItems: "center",
         }}
-      >
-        <Image
-          className="w-full"
-          alt="VillasBySerene: candy cane stripe"
-          src={candyCane}
-        />
-      </Box>
+      ></Box>
 
       <Paper
         elevation={0}

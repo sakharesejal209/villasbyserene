@@ -407,9 +407,15 @@ const Property: FC<PropertyPropType> = ({
           backgroundPosition: "top center",
           backgroundRepeat: "no-repeat",
           position: "absolute",
-          width: '100%',
-          height: '520px',
+          width: "100%",
+          height: "540px",
           top: 0,
+          pointerEvents: "none",
+          // fade to transparent at the bottom
+          WebkitMaskImage:
+            "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
+          maskImage:
+            "linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%)",
         }}
       ></Box>
 
@@ -969,10 +975,7 @@ const Property: FC<PropertyPropType> = ({
 
           {/* ── Sticky booking widget (desktop) ── */}
           <div className="hidden md:block col-span-4">
-            <div
-              className="sticky"
-              style={{ top: `${NAVBAR_H.md}px` }}
-            >
+            <div className="sticky" style={{ top: `${NAVBAR_H.md}px` }}>
               <Typography variant="h6">Plan Your Exclusive Escape!</Typography>
 
               <BookingWidget

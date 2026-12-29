@@ -2,7 +2,13 @@
 
 import React from "react";
 
-import { Button, Divider, IconButton, Typography, useTheme } from "@mui/material";
+import {
+  Button,
+  Divider,
+  IconButton,
+  Typography,
+  useTheme,
+} from "@mui/material";
 
 import {
   MdOutlineLocalPhone as Phone,
@@ -15,10 +21,7 @@ import {
   IoLogoWhatsapp as WhatsApp,
 } from "react-icons/io5";
 
-import logoLight from "../../../../public/assets/villasbyserene-light.webp";
-import candyCane from "../../../../public/assets/candy-cane-strip.png";
-import SantaCar from "../../../../public/assets/santa--car.webp";
-import Snow from "../../../../public/assets/snow.webp";
+import logoLight from "../../../../public/assets/villasbyserene-light.png";
 
 import { useRouter } from "next/navigation";
 import Image from "next/image";
@@ -42,12 +45,6 @@ const Footer = () => {
       // className="bg-gradient-to-r from-[#0F1419] to-[#1A1F24] text-white border-t border-gray-800/50"
       className="bg-[#272628] text-white"
     >
-      <Image
-        className="w-full"
-        alt="VillasBySerene: candy cane stripe"
-        src={candyCane}
-      />
-
       {/* Main Footer Content */}
       <div className="container pt-8 relative">
         <div className="grid grid-cols-2 md:grid-cols-3 gap-8">
@@ -86,7 +83,10 @@ const Footer = () => {
 
           {/* Quick Links */}
           <div className="space-y-4">
-            <Typography color={theme.palette.mode == 'light'? 'secondary' : 'primary'} variant="h6">
+            <Typography
+              color={theme.palette.mode == "light" ? "secondary" : "primary"}
+              variant="h6"
+            >
               Quick Links
             </Typography>
             <div className="my-3 flex flex-col items-start gap-1">
@@ -127,7 +127,10 @@ const Footer = () => {
 
           {/* Get in Touch */}
           <div className="space-y-4 col-span-2 md:col-span-1">
-            <Typography color={theme.palette.mode == 'light'? 'secondary' : 'primary'} variant="h6">
+            <Typography
+              color={theme.palette.mode == "light" ? "secondary" : "primary"}
+              variant="h6"
+            >
               Get in Touch
             </Typography>
             <div className="flex flex-col gap-1.5 my-3">
@@ -151,7 +154,7 @@ const Footer = () => {
 
             <Button
               variant="contained"
-              color={theme.palette.mode == 'light' ? 'primary' : 'secondary'}
+              color={theme.palette.mode == "light" ? "primary" : "secondary"}
               onClick={handleWhatsAppContact}
               className="w-full mt-4"
             >
@@ -160,22 +163,15 @@ const Footer = () => {
             </Button>
           </div>
         </div>
-        
-        
       </div>
 
       <div className="flex items-end">
-          {/* <Image
+        {/* <Image
             className="w-full"
             alt="VillasBySerene: candy cane stripe"
             src={Snow}
           /> */}
-          <Image
-            className="w-full"
-            alt="VillasBySerene: christams tree car"
-            src={SantaCar}
-          />
-        </div>
+      </div>
 
       {/* <Divider className="bg-gray-600" /> */}
 

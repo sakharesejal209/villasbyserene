@@ -17,7 +17,9 @@ import pool from "../../../../../public/assets/poonam-villa2Fpoonam-villa-swimmi
 import elara from "../../../../../public/assets/elara.webp";
 import poonam from "../../../../../public/assets/poonam-villa_poonam-villa-exterior.webp";
 import poonamGarden from "../../../../../public/assets/poonam-garden.webp";
-import Santa from "../../../../../public/assets/santa.webp";
+import nye1 from "../../../../../public/assets/nye1.webp";
+import nye3 from "../../../../../public/assets/nye3.webp";
+// import Santa from "../../../../../public/assets/santa.webp";
 import Snowfall from "./Snowfall";
 
 const CITIES = [
@@ -31,12 +33,19 @@ const CITIES = [
 
 const HERO_SLIDES = [
   {
-    img: poonam,
+    img: nye3,
     name: "Navi Mumbai",
-    heading: "Wake Up to the Sound of the River",
+    heading: "Where Family Time Becomes Forever Memories.",
     subheading:
-      "Feel the cool morning air before you even open your eyes, just the water moving past and nowhere you need to be.",
+      "More conversations, more laughter and more moments around the people you love.",
   },
+  // {
+  //   img: nye1,
+  //   name: "Navi Mumbai",
+  //   heading: "Wake Up to the Sound of the River",
+  //   subheading:
+  //     "Feel the cool morning air before you even open your eyes, just the water moving past and nowhere you need to be.",
+  // },
 
   {
     img: pool,
@@ -46,18 +55,18 @@ const HERO_SLIDES = [
       "A quiet dip, a little sunshine, and nowhere else to be - just good conversations, cool water, and a day that feels wonderfully unhurried.",
   },
   {
+    img: nye1,
+    name: "Garden",
+    heading: "Escape. Celebrate. Reconnect.",
+    subheading:
+      "Here's to beautiful escapes, cherished company and memories that stay with you.",
+  },
+  {
     img: elara,
     name: "Karjat",
     heading: "Where the Only Plan Is Bare Feet on Grass",
     subheading:
       "Feel the grass underfoot and that easy kind of laughter that only shows up when old friends have nowhere to be.",
-  },
-  {
-    img: poonamGarden,
-    name: "Garden",
-    heading: "The Kind of Quiet You Remember",
-    subheading:
-      "The grass beneath your feet, the palms moving gently in the breeze, and everyone around you with nowhere else to be. For a little while, the world feels beautifully far away.",
   },
 ];
 
@@ -398,11 +407,6 @@ export default function HeroSection({
           <SearchBox isMobile={isMobile} />
         )}
       </div>
-      <Image
-        className="w-12 md:w-24 absolute right-0 bottom-10 z-50"
-        alt="VillasBySerene: Santa"
-        src={Santa}
-      />
     </section>
   );
 }
