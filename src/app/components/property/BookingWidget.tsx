@@ -814,24 +814,31 @@ const BookingWidget: FC<BookingWidgetProps> = ({
 
   return (
     // <Card sx={{ padding: 0 }}>
-    <Box
+    <Card
       className="p-5"
       sx={{
         // NEW: light and dark each get their own frame image
         position: "relative",
-        isolation: "isolate",
-        "&::before": {
-          content: '""',
-          position: "absolute",
-          inset: 0,
-          zIndex: -1,
-          pointerEvents: "none",
-          borderStyle: "solid",
-          borderWidth: `${FRAME_SLICE.top * FRAME_SCALE}px ${FRAME_SLICE.right * FRAME_SCALE}px ${FRAME_SLICE.bottom * FRAME_SCALE}px ${FRAME_SLICE.left * FRAME_SCALE}px`,
-          borderImageSource: `url(${WIDGET_BG[theme.palette.mode]})`,
-          borderImageSlice: `${FRAME_SLICE.top} ${FRAME_SLICE.right} ${FRAME_SLICE.bottom} ${FRAME_SLICE.left} fill`,
-          borderImageRepeat: "round",
-        },
+        borderStyle: "solid",
+        borderWidth: "4px",
+        borderColor:
+          theme.palette.mode == "light" ? "secondary.main" : "primary.main",
+        boxShadow: "none",
+        // isolation: "isolate",
+        // "&::before": {
+        //   // content: '""',
+        //   // position: "absolute",
+        //   inset: 0,
+        //   zIndex: -1,
+        //   pointerEvents: "none",
+        //   borderStyle: "solid",
+        //   borderWidth: '2px',
+        //   borderColor: 'primary.main'
+        //   // borderWidth: `${FRAME_SLICE.top * FRAME_SCALE}px ${FRAME_SLICE.right * FRAME_SCALE}px ${FRAME_SLICE.bottom * FRAME_SCALE}px ${FRAME_SLICE.left * FRAME_SCALE}px`,
+        //   // borderImageSource: `url(${WIDGET_BG[theme.palette.mode]})`,
+        //   // borderImageSlice: `${FRAME_SLICE.top} ${FRAME_SLICE.right} ${FRAME_SLICE.bottom} ${FRAME_SLICE.left} fill`,
+        //   // borderImageRepeat: "round",
+        // },
       }}
     >
       <Box sx={{ mb: 2.5 }}>
@@ -839,8 +846,6 @@ const BookingWidget: FC<BookingWidgetProps> = ({
           variant="subtitle2"
           sx={{
             mb: 1,
-            backgroundColor:
-              theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
           }}
         >
           Select accommodation
@@ -850,8 +855,6 @@ const BookingWidget: FC<BookingWidgetProps> = ({
             display: "flex",
             flexDirection: "column",
             gap: 1,
-            backgroundColor:
-              theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
           }}
         >
           {unitGroups.map((g, idx) => {
@@ -1008,8 +1011,6 @@ const BookingWidget: FC<BookingWidgetProps> = ({
           sx={{
             display: "flex",
             gap: 1,
-            backgroundColor:
-              theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
           }}
         >
           <Controller
@@ -1091,8 +1092,6 @@ const BookingWidget: FC<BookingWidgetProps> = ({
               readOnly: true,
               style: {
                 cursor: "pointer",
-                backgroundColor:
-                  theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
               },
               startAdornment: (
                 <PeopleIcon
@@ -1254,8 +1253,6 @@ const BookingWidget: FC<BookingWidgetProps> = ({
               border: "1px solid",
               borderColor: "divider",
               overflow: "hidden",
-              backgroundColor:
-                theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
             }}
           >
             <Box sx={{ px: 1.5, py: 1, bgcolor: "action.hover" }}>
@@ -1544,8 +1541,6 @@ const BookingWidget: FC<BookingWidgetProps> = ({
             variant="caption"
             sx={{
               textAlign: "center",
-              backgroundColor:
-                theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
             }}
           >
             💡 Security deposit ₹
@@ -1555,12 +1550,7 @@ const BookingWidget: FC<BookingWidgetProps> = ({
         )}
 
         {/* CTA */}
-        <Box
-          sx={{
-            backgroundColor:
-              theme.palette.mode == "light" ? "#FFF8E7" : "#7C7670",
-          }}
-        >
+        <Box sx={{}}>
           {hasPricing && (
             <Button
               variant="contained"
@@ -1608,7 +1598,7 @@ const BookingWidget: FC<BookingWidgetProps> = ({
           {hasPricing ? "Enquire on WhatsApp" : "Send Enquiry on WhatsApp"}
         </Button>
       </Box>
-    </Box>
+    </Card>
     // </Card>
   );
 };

@@ -136,7 +136,7 @@ let darkTheme: Theme = createTheme({
       styleOverrides: {
         notchedOutline: {
           borderColor: commonColors.border,
-          borderRadius: "4px",
+          // borderRadius: "4px",
         },
         root: {
           "& fieldset": {

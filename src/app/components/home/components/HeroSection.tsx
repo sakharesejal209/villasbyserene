@@ -24,6 +24,7 @@ import Snowfall from "./Snowfall";
 
 const CITIES = [
   "Karjat",
+  "Mahableshwar",
   "Alibaug",
   "Panvel",
   "Navi Mumbai",
@@ -40,7 +41,7 @@ const HERO_SLIDES = [
       "More conversations, more laughter and more moments around the people you love.",
   },
   // {
-  //   img: nye1,
+  //   img: poonam,
   //   name: "Navi Mumbai",
   //   heading: "Wake Up to the Sound of the River",
   //   subheading:
@@ -70,7 +71,7 @@ const HERO_SLIDES = [
   },
 ];
 
-const HERO_LABEL = ["Karjat", "Panvel", "Navi Mumbai", "Udaipur"];
+const HERO_LABEL = ["Karjat", "Mahableshwar", "Navi Mumbai", "Pune"];
 
 const SLIDE_INTERVAL = 6500;
 
@@ -150,7 +151,7 @@ export default function HeroSection({
               priority={i === 0}
               style={{
                 objectFit: "cover",
-                objectPosition: "center",
+                objectPosition: activeSlide == 1 ? "top center" : activeSlide == 3 ? "top center" : "top left",
                 opacity: i === activeSlide ? 1 : 0,
                 transform: i === activeSlide ? "scale(1.06)" : "scale(1)",
                 transition: "opacity 900ms ease-out, transform 8000ms ease-out",

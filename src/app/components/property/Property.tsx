@@ -63,7 +63,7 @@ type PropertyPropType = {
 // ── Constants ──────────────────────────────────────────────────────
 
 // Match your AppBar: py-2 + logo/text ≈ 56px mobile, 64px desktop
-const NAVBAR_H = { xs: 56, md: 83 };
+const NAVBAR_H = { xs: 62, md: 71 };
 
 const TABS = [
   { id: "overview", label: "Overview" },
@@ -401,21 +401,23 @@ const Property: FC<PropertyPropType> = ({
     <section className="relative">
       {/* ── Hero ── */}
       <Box
+        className="h-[calc((100vw-32px)*0.75+90px)] md:h-130"
         sx={{
           backgroundImage: `linear-gradient(${WIDGET_BG[theme.palette.mode].overlay}, ${WIDGET_BG[theme.palette.mode].overlay}), url(${WIDGET_BG[theme.palette.mode].image})`,
-          backgroundSize: "100%",
+          // "cover" behaves like "100%" on wide screens, but on narrow screens
+          // it scales the image up to fill the box instead of leaving it short
+          backgroundSize: "cover",
           backgroundPosition: "top center",
           backgroundRepeat: "no-repeat",
           position: "absolute",
           width: "100%",
-          height: "540px",
           top: 0,
           pointerEvents: "none",
           // fade to transparent at the bottom
-          WebkitMaskImage:
-            "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
-          maskImage:
-            "linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%)",
+          // WebkitMaskImage:
+          //   "linear-gradient(to bottom, #000 0%, #000 50%, transparent 100%)",
+          // maskImage:
+          //   "linear-gradient(to bottom, #000 0%, #000 90%, transparent 100%)",
         }}
       ></Box>
 
@@ -567,7 +569,7 @@ const Property: FC<PropertyPropType> = ({
                   onClick={() => scrollToSection(tab.id)}
                   sx={{
                     px: 2,
-                    py: 1,
+                    py: { sx: 0, md: 1 },
                     border: "none",
                     cursor: "pointer",
                     borderRadius: "10px 10px 0 0",

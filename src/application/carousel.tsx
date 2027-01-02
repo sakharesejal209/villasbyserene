@@ -71,7 +71,7 @@ const Carousel: React.FC<CarouselPropType> = ({
   const arrowBgHover = isDark ? "rgba(255,255,255,0.28)" : "rgba(0,0,0,0.15)";
   const arrowIconColor = isDark ? "#ffffff" : "#1a1a1a";
   // const dotColor = isDark ? "rgba(255,255,255,0.45)" : "rgba(0,0,0,0.2)";
-  const dotColor = "#fff";
+  const dotColor = isDark ? "#ffffff" : "#1a1a1a"
   const dotActiveColor = "#ffffff";
   // const dotActiveColor = isDark ? "#ffffff" : "#1a1a1a";
 
@@ -106,7 +106,7 @@ const Carousel: React.FC<CarouselPropType> = ({
 
         // ── Dots ────────────────────────────────────────────────
         "& .swiper-pagination": {
-          bottom: showDots ? 8 : -999,
+          bottom: showDots ? 2 : -999,
         },
         "& .swiper-pagination-bullet": {
           backgroundColor: dotColor,

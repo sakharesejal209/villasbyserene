@@ -38,9 +38,9 @@ export const TopLocations = () => {
             }}
             slidesPerView={4}
             spaceBetween={16}
-            showDots={false}
-            arrowVisibility="hover"
-            variant={isDark ? "dark" : "light"}
+            showDots={true}
+            // arrowVisibility="always"
+            // variant={isDark ? "dark" : "light"}
             arrowPosition="outside"
           >
             <>

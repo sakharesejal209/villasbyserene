@@ -129,7 +129,7 @@ let lightTheme: Theme = createTheme({
         root: {
           [`& .${outlinedInputClasses.notchedOutline}`]: {
             borderColor: commonColors.border,
-            borderRadius: "4px",
+            // borderRadius: "4px",
           },
           [`&:hover .${outlinedInputClasses.notchedOutline}`]: {
             borderColor: commonColors.borderHover,

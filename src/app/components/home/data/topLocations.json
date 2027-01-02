@@ -12,6 +12,12 @@
     "description": "Lush green landscapes, waterfalls, ancient caves, and historical forts"
   },
   {
+    "locationId": "Mahableshwar",
+    "locationSlug": "Mahableshwar",
+    "locationImg": "https://firebasestorage.googleapis.com/v0/b/villasbyserene-6a7c7.firebasestorage.app/o/mountain-groove%2FGolden-Hour%20Twin%20Cabins.webp?alt=media",
+    "description": "Best known for its sweeping valley viewpoints, temples and forts"
+  },
+  {
     "locationId": "Navi Mumbai",
     "locationSlug": "Navi-Mumbai",
     "locationImg": "https://firebasestorage.googleapis.com/v0/b/villasbyserene-6a7c7.firebasestorage.app/o/poonam-villa%2Fpoonam-villa-exterior.webp?alt=media",
